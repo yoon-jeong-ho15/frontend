@@ -15,7 +15,7 @@ vi.mock("~/lib/supabase", async () => {
   };
 });
 
-import { fetchDailyTotalAmounts, fetchRecordsByDates } from "./tradeService";
+import { fetchDailyTotalAmounts } from "./tradeService";
 import { fetchCompanyList } from "./companyService";
 
 beforeEach(() => fetchMock.mockReset());
@@ -77,11 +77,6 @@ describe("trade service", () => {
     await expect(fetchDailyTotalAmounts()).rejects.toThrow(
       "일별 거래 금액이 올바르지 않습니다.",
     );
-  });
-
-  it("avoids a query for an empty date selection", async () => {
-    await expect(fetchRecordsByDates([])).resolves.toEqual([]);
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

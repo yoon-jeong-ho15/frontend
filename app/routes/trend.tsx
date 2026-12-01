@@ -1,109 +1,71 @@
-import { useState } from "react";
-import { Flame, Layers, CircleHelp } from "lucide-react";
+import { useMemo, useState } from "react";
+import { CircleHelp } from "lucide-react";
 import type { Route } from "./+types/trend";
-import { useTrendData } from "~/hooks/useTrendData";
-import { useVolumeTrendData } from "~/hooks/useVolumeTrendData";
-import { StreakTrendGrid } from "~/components/dashboard/trend/StreakTrendGrid";
-import { VolumeTrendGrid } from "~/components/dashboard/trend/VolumeTrendGrid";
-import {
-  ErrorState,
-  PageHeading,
-  SegmentedControl,
-} from "~/components/dashboard/shared";
+import { useFlowTrend } from "~/hooks/useFlowTrend";
+import { EmptyState, ErrorState, LoadingState, PageHeading, Panel, SegmentedControl } from "~/components/dashboard/shared";
+import { FlowRanking } from "~/components/dashboard/trend/FlowRanking";
+import { StagePanel } from "~/components/dashboard/trend/StagePanel";
+import { analyzeStock } from "~/lib/trend";
+import { shortDate } from "~/lib/format";
+import type { TrendWindow } from "~/types/trend";
+
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "수급 트렌드 · NPS today" }];
+  return [
+    { title: "수급 트렌드 · NPS today" },
+    { name: "description", content: "몇 주에 걸쳐 연기금이 꾸준히 모으거나 덜어내는 종목과 매집 단계를 확인하세요." },
+  ];
 }
+
 export default function TrendRoute() {
-  const [tab, setTab] = useState("streak");
-  const [days, setDays] = useState(5);
-  const [volumeDays, setVolumeDays] = useState(30);
-  const { buyers, sellers, loading, error } = useTrendData(days);
-  const { topBuyers, topSellers, loadingVolume, errorVolume } =
-    useVolumeTrendData(volumeDays);
+  const [windowDays, setWindowDays] = useState<TrendWindow>(20);
+  const { data, initialLoading, error } = useFlowTrend();
+  const dates = useMemo(() => data?.dates.slice(-windowDays) ?? [], [data, windowDays]);
+  const stocks = useMemo(() => data?.stocks.map((stock) => analyzeStock(stock, windowDays)) ?? [], [data, windowDays]);
+
   return (
-    <main className="dashboard-page">
+    <main className="dashboard-page tr-page">
       <PageHeading
         eyebrow="FOLLOW THE FLOW"
-        title="꾸준한 움직임에는 이유가 있죠"
-        description="연속 매매와 누적 금액으로 수급의 방향을 살펴보세요."
+        title="몇 주에 걸쳐 무엇을 모으고 있을까?"
+        description="하루치 숫자가 아니라 쌓여온 흐름으로, 꾸준히 모으는 종목과 방향을 바꾸는 종목을 찾아보세요."
+        actions={
+          <>
+            {data?.as_of && (
+              <span className="data-date">
+                <span className="status-dot" />
+                <strong>{shortDate(dates[0] ?? data.as_of)}</strong>~<strong>{shortDate(data.as_of)}</strong>
+              </span>
+            )}
+            <SegmentedControl
+              value={windowDays}
+              onChange={setWindowDays}
+              label="분석 기간"
+              options={[{ value: 20, label: "20거래일" }, { value: 60, label: "60거래일" }]}
+            />
+          </>
+        }
       />
-      <div className="trend-tabs" role="group" aria-label="트렌드 분석 방식">
-        <button
-          aria-pressed={tab === "streak"}
-          onClick={() => setTab("streak")}
-        >
-          <Flame size={17} /> 연속 매매<span>매일 같은 방향으로</span>
-        </button>
-        <button
-          aria-pressed={tab === "volume"}
-          onClick={() => setTab("volume")}
-        >
-          <Layers size={17} /> 누적 수급<span>기간 동안 얼마나</span>
-        </button>
-      </div>
-      <div className="explore-toolbar">
-        <div>
-          <h2 className="section-title">
-            {tab === "streak"
-              ? "꾸준히 사고, 꾸준히 파는 종목"
-              : "큰 자금이 움직인 종목"}
-          </h2>
-          <p className="section-description">
-            {tab === "streak"
-              ? "선택한 거래일마다 순매수·순매도가 이어진 종목입니다."
-              : "기간 내 순매수 금액을 모두 합산해 비교합니다."}
-          </p>
-        </div>
-        {tab === "streak" ? (
-          <SegmentedControl
-            value={days}
-            onChange={setDays}
-            options={[3, 5, 10].map((value) => ({
-              value,
-              label: `${value}거래일`,
-            }))}
-            label="연속 매매 기간"
-          />
-        ) : (
-          <SegmentedControl
-            value={volumeDays}
-            onChange={setVolumeDays}
-            options={[5, 20, 30, 60].map((value) => ({
-              value,
-              label: `${value}거래일`,
-            }))}
-            label="누적 수급 기간"
-          />
-        )}
-      </div>
-      {tab === "streak" ? (
-        error ? (
-          <ErrorState message={error} />
-        ) : (
-          <StreakTrendGrid
-            buyers={buyers}
-            sellers={sellers}
-            loading={loading}
-            days={days}
-          />
-        )
-      ) : errorVolume ? (
-        <ErrorState message={errorVolume} />
+      {initialLoading ? (
+        <LoadingState />
+      ) : error ? (
+        <ErrorState message={error} />
+      ) : !data || dates.length < windowDays ? (
+        <Panel title="수급 트렌드">
+          <EmptyState title="데이터가 부족합니다" description={`${windowDays}거래일 이상 쌓이면 흐름을 보여드릴게요.`} />
+        </Panel>
       ) : (
-        <VolumeTrendGrid
-          topBuyers={topBuyers}
-          topSellers={topSellers}
-          loadingVolume={loadingVolume}
-          volumeDays={volumeDays}
-        />
+        <>
+          <FlowRanking stocks={stocks} dates={dates} windowDays={windowDays} />
+          <StagePanel stocks={stocks} windowDays={windowDays} />
+          <div className="data-note">
+            <CircleHelp size={12} />
+            <span>
+              금액은 연기금 등 순매수 합계(KRX)이고, 거래대금 대비는 같은 기간 KRX 거래대금에 대한 비율입니다. 수집되지 않은 날은 0으로
+              채우지 않으며, 그런 날이 있는 종목은 단계를 분류하지 않습니다. 기간 주가는 수정종가 기준입니다.
+            </span>
+          </div>
+        </>
       )}
-      <div className="data-note">
-        <CircleHelp size={12} />
-        <span>
-          연속 매매는 해당 거래일 모두에 기록이 있는 종목을 기준으로 합니다.
-          누적 수급은 순매수와 순매도를 상계한 금액입니다.
-        </span>
-      </div>
     </main>
   );
 }
