@@ -1,8 +1,5 @@
 import { useMemo } from "react";
-import {
-  fetchAvailableTradingDates,
-  fetchDailyTotalAmounts,
-} from "~/services/tradeService";
+import { fetchDailyTotalAmounts } from "~/services/tradeService";
 import { useAsyncData } from "./useAsyncData";
 
 const EMPTY_DATA = {
@@ -11,15 +8,14 @@ const EMPTY_DATA = {
 };
 
 async function loadDates(signal: AbortSignal) {
-  const [dates, totals] = await Promise.all([
-    fetchAvailableTradingDates(signal),
-    fetchDailyTotalAmounts(signal),
-  ]);
+  // Every trading date has a total, so the totals' keys are the date list.
+  const totals = await fetchDailyTotalAmounts(signal);
+  const dates = Object.keys(totals).sort((a, b) => b.localeCompare(a));
   return { dates, totals };
 }
 
 export function useDateListData() {
-  const { data, loading, error } = useAsyncData(loadDates, EMPTY_DATA);
+  const { data, loading, error } = useAsyncData(loadDates, EMPTY_DATA, "date-list");
   const groupedDates = useMemo(() => {
     const groups: Record<string, Record<string, string[]>> = {};
     data.dates.forEach((date) => {

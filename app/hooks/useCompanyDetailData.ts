@@ -9,7 +9,11 @@ const EMPTY_DETAIL = { companyName: "", historicalData: [] as NetBuyRecord[] };
 
 export function useCompanyDetailData(companyId: string | undefined) {
   const [rangeDays, setRangeDays] = useState(30);
-  const companies = useAsyncData(fetchCompanyList, EMPTY_COMPANIES);
+  const companies = useAsyncData(
+    fetchCompanyList,
+    EMPTY_COMPANIES,
+    "companies",
+  );
   const loadDetail = useCallback(
     async (signal: AbortSignal) => {
       if (!companyId) throw new Error("기업을 선택해주세요.");
@@ -22,7 +26,11 @@ export function useCompanyDetailData(companyId: string | undefined) {
     },
     [companyId, rangeDays],
   );
-  const detail = useAsyncData(loadDetail, EMPTY_DETAIL);
+  const detail = useAsyncData(
+    loadDetail,
+    EMPTY_DETAIL,
+    `company:${companyId}:${rangeDays}`,
+  );
 
   return {
     allCompanies: companies.data,

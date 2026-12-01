@@ -66,27 +66,20 @@ export async function fetchAvailableTradingDates(
 export async function fetchDailyTotalAmounts(
   signal = new AbortController().signal,
 ): Promise<Record<string, number>> {
+  // Summed in the database: one small payload instead of paging through every trade row.
+  const { data, error } = await supabase
+    .rpc("get_daily_total_amounts")
+    .abortSignal(signal);
+  if (error)
+    throw new Error(`일별 합계를 불러오지 못했습니다: ${error.message}`);
   const totals: Record<string, number> = {};
-  // Consume one page at a time instead of retaining every trade or launching all requests at once.
-  await forEachPage<Pick<NetBuyRecord, "date" | "amount">>(
-    (from, to) =>
-      supabase
-        .from(FUND_NET_BUY_TABLE)
-        .select("date, amount")
-        .order("date", { ascending: false })
-        .order("company_id")
-        .range(from, to)
-        .abortSignal(signal),
-    (rows) => {
-      for (const row of rows) {
-        const amount = Number(row.amount ?? 0);
-        if (!Number.isFinite(amount))
-          throw new Error("일별 거래 금액이 올바르지 않습니다.");
-        totals[row.date] = (totals[row.date] ?? 0) + amount;
-      }
-    },
-    "일별 합계를 불러오지 못했습니다",
-    signal,
-  );
+  for (const [date, value] of Object.entries(
+    (data ?? {}) as Record<string, unknown>,
+  )) {
+    const amount = Number(value ?? 0);
+    if (!Number.isFinite(amount))
+      throw new Error("일별 거래 금액이 올바르지 않습니다.");
+    totals[date] = amount;
+  }
   return totals;
 }
