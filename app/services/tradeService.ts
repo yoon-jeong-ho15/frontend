@@ -1,6 +1,6 @@
 import { supabase } from "~/lib/supabase";
 import { FUND_NET_BUY_TABLE } from "~/constants";
-import type { NetBuyRecord, VolumeTrendRecord } from "~/types/domain";
+import type { NetBuyRecord } from "~/types/domain";
 import { forEachPage } from "./pagination";
 
 const TRADE_COLUMNS = "date, company_id, quantity, amount";
@@ -61,46 +61,6 @@ export async function fetchAvailableTradingDates(
   if (error)
     throw new Error(`거래일 목록을 불러오지 못했습니다: ${error.message}`);
   return data ? data.map((item: { date: string }) => item.date) : [];
-}
-
-export async function fetchVolumeTrend(
-  days: number = 30,
-  signal = new AbortController().signal,
-): Promise<VolumeTrendRecord[]> {
-  const { data, error } = await supabase
-    .rpc("get_volume_trend", { days_count: days })
-    .abortSignal(signal);
-  if (error)
-    throw new Error(`누적 거래 동향을 불러오지 못했습니다: ${error.message}`);
-  return (data || []).map((item: VolumeTrendRecord) => {
-    const total_amount = Number(item.total_amount ?? 0);
-    if (!Number.isFinite(total_amount))
-      throw new Error("누적 거래 금액이 올바르지 않습니다.");
-    return { ...item, total_amount };
-  });
-}
-
-export async function fetchRecordsByDates(
-  dates: string[],
-  signal = new AbortController().signal,
-): Promise<NetBuyRecord[]> {
-  if (dates.length === 0) return [];
-  const records: NetBuyRecord[] = [];
-  await forEachPage<NetBuyRecord>(
-    (from, to) =>
-      supabase
-        .from(FUND_NET_BUY_TABLE)
-        .select(TRADE_COLUMNS)
-        .in("date", dates)
-        .order("date", { ascending: false })
-        .order("company_id")
-        .range(from, to)
-        .abortSignal(signal),
-    (rows) => records.push(...rows.map(normalizeRecord)),
-    "선택한 거래일의 내역을 불러오지 못했습니다",
-    signal,
-  );
-  return records;
 }
 
 export async function fetchDailyTotalAmounts(
