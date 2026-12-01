@@ -10,12 +10,20 @@ const EMPTY_RECORDS: NetBuyRecord[] = [];
 
 export function useDateDetailData(routeDate: string | undefined) {
   const selectedDate = routeDate || getTodayDate();
-  const companies = useAsyncData(fetchCompanyList, EMPTY_COMPANIES);
+  const companies = useAsyncData(
+    fetchCompanyList,
+    EMPTY_COMPANIES,
+    "companies",
+  );
   const loadRecords = useCallback(
     (signal: AbortSignal) => fetchDateNetBuyRecords(selectedDate, signal),
     [selectedDate],
   );
-  const records = useAsyncData(loadRecords, EMPTY_RECORDS);
+  const records = useAsyncData(
+    loadRecords,
+    EMPTY_RECORDS,
+    `date-records:${selectedDate}`,
+  );
   return {
     data: records.data,
     companies: companies.data,

@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CACHE_TTL_MS, clearCache } from "~/lib/queryCache";
 import { useAsyncData } from "./useAsyncData";
 
 type Load = (signal: AbortSignal) => Promise<string>;
@@ -93,5 +94,78 @@ describe("async data lifecycle", () => {
     expect(signal.aborted).toBe(true);
     await act(async () => pending.resolve("ignored"));
     expect(container.textContent).toBe("");
+  });
+});
+
+describe("cached async data", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+  let latest: ReturnType<typeof useAsyncData<string>>;
+  function Probe({ load, cacheKey }: { load: Load; cacheKey: string }) {
+    latest = useAsyncData(load, "", cacheKey);
+    return <span>{latest.data}</span>;
+  }
+  const render = async (load: Load, cacheKey: string) => {
+    await act(async () => root.render(<Probe load={load} cacheKey={cacheKey} />));
+  };
+
+  beforeEach(() => {
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+    clearCache();
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+  });
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.restoreAllMocks();
+  });
+
+  it("renders fresh cached data on revisit without refetching", async () => {
+    const load = vi.fn(async () => "cached");
+    await render(load, "page");
+    await act(async () => root.render(null));
+    await render(load, "page");
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(latest.data).toBe("cached");
+    expect(latest.loading).toBe(false);
+  });
+
+  it("switches back to an earlier parameter instantly", async () => {
+    const loadA = vi.fn(async () => "a");
+    const loadB = vi.fn(async () => "b");
+    await render(loadA, "a");
+    await render(loadB, "b");
+    await act(async () => root.render(<Probe load={loadA} cacheKey="a" />));
+    expect(latest.data).toBe("a");
+    expect(latest.loading).toBe(false);
+    expect(loadA).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows stale data while refreshing it", async () => {
+    await render(async () => "old", "page");
+    await act(async () => root.render(null));
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now + CACHE_TTL_MS + 1);
+    const refresh = deferred();
+    await render(() => refresh.promise, "page");
+    expect(latest.data).toBe("old");
+    expect(latest.initialLoading).toBe(false);
+    expect(latest.dataLoading).toBe(true);
+    await act(async () => refresh.resolve("new"));
+    expect(latest.data).toBe("new");
+    expect(latest.loading).toBe(false);
+  });
+
+  it("does not cache failures", async () => {
+    await render(async () => {
+      throw new Error("offline");
+    }, "page");
+    expect(latest.error).toBe("offline");
+    await act(async () => root.render(null));
+    await render(async () => "recovered", "page");
+    expect(latest.data).toBe("recovered");
+    expect(latest.error).toBeNull();
   });
 });

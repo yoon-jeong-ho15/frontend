@@ -23,57 +23,31 @@ const response = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status });
 
 describe("trade service", () => {
-  it("sums numeric strings across pages and uses a stable composite order", async () => {
-    fetchMock
-      .mockResolvedValueOnce(
-        response(
-          Array.from({ length: 1000 }, () => ({
-            date: "20261029",
-            amount: "10",
-          })),
-        ),
-      )
-      .mockResolvedValueOnce(
-        response([
-          { date: "20261029", amount: -20 },
-          { date: "20261028", amount: null },
-        ]),
-      );
+  it("reads per-date totals from the RPC and converts numeric strings", async () => {
+    fetchMock.mockResolvedValueOnce(
+      response({ "20261029": "9980", "20261028": -20, "20261027": null }),
+    );
     await expect(fetchDailyTotalAmounts()).resolves.toEqual({
       "20261029": 9980,
-      "20261028": 0,
+      "20261028": -20,
+      "20261027": 0,
     });
-    const urls = fetchMock.mock.calls.map(([url]) => new URL(String(url)));
-    expect(urls.map((url) => url.searchParams.get("offset"))).toEqual([
-      "0",
-      "1000",
-    ]);
-    expect(
-      urls.every(
-        (url) => url.searchParams.get("order") === "date.desc,company_id.asc",
-      ),
-    ).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const url = new URL(String(fetchMock.mock.calls[0][0]));
+    expect(url.pathname).toBe("/rest/v1/rpc/get_daily_total_amounts");
   });
 
-  it("rejects a failed page instead of presenting incomplete totals", async () => {
-    fetchMock
-      .mockResolvedValueOnce(
-        response(
-          Array.from({ length: 1000 }, () => ({ date: "20261029", amount: 1 })),
-        ),
-      )
-      .mockResolvedValueOnce(
-        response({ message: "database unavailable" }, 400),
-      );
+  it("rejects a failed request instead of presenting incomplete totals", async () => {
+    fetchMock.mockResolvedValueOnce(
+      response({ message: "database unavailable" }, 400),
+    );
     await expect(fetchDailyTotalAmounts()).rejects.toThrow(
       "database unavailable",
     );
   });
 
   it("rejects invalid amounts instead of returning NaN", async () => {
-    fetchMock.mockResolvedValueOnce(
-      response([{ date: "20261029", amount: "invalid" }]),
-    );
+    fetchMock.mockResolvedValueOnce(response({ "20261029": "invalid" }));
     await expect(fetchDailyTotalAmounts()).rejects.toThrow(
       "일별 거래 금액이 올바르지 않습니다.",
     );

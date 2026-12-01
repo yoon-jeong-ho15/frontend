@@ -6,5 +6,5 @@ import { useAsyncData } from "./useAsyncData";
 
 export function useOverview(days: InsightWindow) {
   const load = useCallback((signal: AbortSignal) => fetchOverview(days, signal), [days]);
-  return useAsyncData<DashboardOverview | null>(load, null);
+  return useAsyncData<DashboardOverview | null>(load, null, `overview:${days}`);
 }

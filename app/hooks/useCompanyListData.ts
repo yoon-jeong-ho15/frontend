@@ -11,7 +11,7 @@ export function useCompanyListData() {
     data: companies,
     loading,
     error,
-  } = useAsyncData(fetchCompanyList, EMPTY_COMPANIES);
+  } = useAsyncData(fetchCompanyList, EMPTY_COMPANIES, "companies");
   const filteredCompanies = useMemo(() => {
     const term = searchTerm.toLowerCase().trim();
     return companies
