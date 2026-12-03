@@ -27,14 +27,20 @@ import { CompanyHistoryTable } from "~/components/dashboard/company/CompanyHisto
 export { ErrorBoundary } from "~/root";
 
 const EMPTY_COMPANIES: Company[] = [];
+const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const days = parseDays(new URL(request.url).searchParams.get("days"));
-  const page = await fetchCompanyPage(params.id, days, request.signal);
-  if (!page) throw data(null, {
-      status: 404,
-      headers: { "Cache-Control": "no-store" },
+  let page;
+  try {
+    page = await fetchCompanyPage(params.id, days, request.signal);
+  } catch (error) {
+    throw data(error instanceof Error ? error.message : "load failed", {
+      status: 500,
+      headers: NO_STORE,
     });
+  }
+  if (!page) throw data(null, { status: 404, headers: NO_STORE });
   return page;
 }
 
