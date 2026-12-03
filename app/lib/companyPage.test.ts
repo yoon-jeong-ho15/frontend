@@ -114,6 +114,9 @@ describe("describeCompanyPage", () => {
   });
   it("handles net sell, zero net, missing price, partial collection", () => {
     expect(describeCompanyPage(page({ summary: { net_amount: -123456 } })).description).toContain("순매도 1,235억");
+    expect(describeCompanyPage(page({ summary: { net_amount: -40 } })).description).toContain(
+      "순매도 0억",
+    );
     expect(describeCompanyPage(page({ summary: { net_amount: 0 } })).description).toContain(
       "최근 90거래일 순매수·순매도 없음",
     );

@@ -54,7 +54,7 @@ function periodClause(page: CompanyPage): string {
   const amount =
     summary.net_amount > 0
       ? formatEok(summary.net_amount)
-      : formatEok(summary.net_amount).slice(1);
+      : formatEok(Math.abs(summary.net_amount)).replace(/^\+/, "");
   return `${prefix} ${side} ${amount}`;
 }
 
