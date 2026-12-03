@@ -7,4 +7,5 @@ export default [
   route("company", "routes/company-list.tsx"),
   route("company/:id", "routes/company-detail.tsx"),
   route("trend", "routes/trend.tsx"),
+  route("sitemap.xml", "routes/sitemap.ts"),
 ] satisfies RouteConfig;

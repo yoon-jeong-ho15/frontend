@@ -1,11 +1,22 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { Link } from "react-router";
-import type { NetBuyRecord } from "~/types/domain";
+import type { CompanyPageRow } from "~/types/companyPage";
 import { Money, Panel, EmptyState } from "../shared";
 import { shortDate } from "~/lib/format";
 import { downloadCsv } from "~/lib/download";
-export function CompanyHistoryTable({ data }: { data: NetBuyRecord[] }) {
+const DASH = "—";
+const signed = (value: number, digits = 1) =>
+  `${value > 0 ? "+" : ""}${value.toFixed(digits)}`;
+
+export function CompanyHistoryTable({
+  rows,
+  companyId,
+}: {
+  rows: CompanyPageRow[];
+  companyId: string;
+}) {
+  const data = [...rows].reverse();
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(data.length / 10));
   const current = Math.min(page, pages - 1);
@@ -19,13 +30,24 @@ export function CompanyHistoryTable({ data }: { data: NetBuyRecord[] }) {
           disabled={!data.length}
           onClick={() =>
             downloadCsv(
-              `nps-${data[0]?.company_id || "company"}.csv`,
-              ["거래일", "종목코드", "순매수 금액(백만원)", "순매수 수량(주)"],
+              `nps-${companyId}.csv`,
+              [
+                "거래일",
+                "종목코드",
+                "순매수 금액(백만원)",
+                "순매수 수량(주)",
+                "거래대금 대비(%)",
+                "종가(원)",
+                "등락률(%)",
+              ],
               data.map((row) => [
                 shortDate(row.date),
-                row.company_id,
-                row.amount,
-                row.quantity,
+                companyId,
+                row.amount ?? "",
+                row.quantity ?? "",
+                row.turnover_pct ?? "",
+                row.close ?? "",
+                row.change_pct ?? "",
               ]),
             )
           }
@@ -45,6 +67,9 @@ export function CompanyHistoryTable({ data }: { data: NetBuyRecord[] }) {
                 <th>매매 구분</th>
                 <th className="align-right">순매수 금액</th>
                 <th className="align-right">순매수 수량</th>
+                <th className="align-right">거래대금 대비</th>
+                <th className="align-right">종가</th>
+                <th className="align-right">등락률</th>
               </tr>
             </thead>
             <tbody>
@@ -56,24 +81,46 @@ export function CompanyHistoryTable({ data }: { data: NetBuyRecord[] }) {
                     </Link>
                   </td>
                   <td>
-                    <span
-                      className={`badge ${row.amount > 0 ? "badge-buy" : row.amount < 0 ? "badge-sell" : ""}`}
-                    >
-                      {row.amount > 0
-                        ? "순매수"
-                        : row.amount < 0
-                          ? "순매도"
-                          : "보합"}
-                    </span>
+                    {row.amount === null ? (
+                      <span className="badge">미수집</span>
+                    ) : (
+                      <span
+                        className={`badge ${row.amount > 0 ? "badge-buy" : row.amount < 0 ? "badge-sell" : ""}`}
+                      >
+                        {row.amount > 0
+                          ? "순매수"
+                          : row.amount < 0
+                            ? "순매도"
+                            : "보합"}
+                      </span>
+                    )}
                   </td>
                   <td className="align-right">
-                    <Money amount={row.amount} />
+                    {row.amount === null ? DASH : <Money amount={row.amount} />}
                   </td>
                   <td
-                    className={`align-right ${row.quantity > 0 ? "positive" : row.quantity < 0 ? "negative" : "muted"}`}
+                    className={`align-right ${row.quantity === null || row.quantity === 0 ? "muted" : row.quantity > 0 ? "positive" : "negative"}`}
                   >
-                    {row.quantity > 0 ? "+" : ""}
-                    {row.quantity.toLocaleString()}주
+                    {row.quantity === null
+                      ? DASH
+                      : `${row.quantity > 0 ? "+" : ""}${row.quantity.toLocaleString()}주`}
+                  </td>
+                  <td className="align-right">
+                    {row.turnover_pct === null
+                      ? DASH
+                      : `${row.turnover_pct.toFixed(1)}%`}
+                  </td>
+                  <td className="align-right">
+                    {row.close === null
+                      ? DASH
+                      : `${row.close.toLocaleString("ko-KR")}원`}
+                  </td>
+                  <td
+                    className={`align-right ${row.change_pct === null || row.change_pct === 0 ? "muted" : row.change_pct > 0 ? "positive" : "negative"}`}
+                  >
+                    {row.change_pct === null
+                      ? DASH
+                      : `${signed(row.change_pct)}%`}
                   </td>
                 </tr>
               ))}

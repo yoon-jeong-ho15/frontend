@@ -23,18 +23,3 @@ export function fetchCompanyList(): Promise<Company[]> {
   });
   return companyListRequest;
 }
-
-export async function fetchCompanyInfo(
-  companyId: string,
-  signal = new AbortController().signal,
-): Promise<Company | null> {
-  const { data, error } = await supabase
-    .from(COMPANY_LIST_TABLE)
-    .select("*")
-    .eq("id", companyId)
-    .abortSignal(signal)
-    .maybeSingle();
-  if (error)
-    throw new Error(`기업 정보를 불러오지 못했습니다: ${error.message}`);
-  return data;
-}
