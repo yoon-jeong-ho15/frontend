@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { ArrowLeft, CircleHelp } from "lucide-react";
 import {
   data,
+  isRouteErrorResponse,
   Link,
   useLoaderData,
   useNavigate,
@@ -13,7 +14,7 @@ import { fetchCompanyList } from "~/services/companyService";
 import { fetchCompanyPage } from "~/services/companyPageService";
 import { daysSearch, parseDays } from "~/lib/companyPage";
 import { buildCompanyMeta } from "~/lib/companyMeta";
-import { cacheHeaders } from "~/lib/site";
+import { cacheHeaders, SITE_NAME } from "~/lib/site";
 import { useAsyncData } from "~/hooks/useAsyncData";
 import type { Company } from "~/types/domain";
 import type { RangeDays } from "~/types/companyPage";
@@ -35,6 +36,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   try {
     page = await fetchCompanyPage(params.id, days, request.signal);
   } catch (error) {
+    console.error(`company page load failed (${params.id})`, error);
     throw data(error instanceof Error ? error.message : "load failed", {
       status: 500,
       headers: NO_STORE,
@@ -48,7 +50,14 @@ export function headers({ errorHeaders }: Route.HeadersArgs) {
   return cacheHeaders(Boolean(errorHeaders));
 }
 
-export function meta({ data, params }: Route.MetaArgs) {
+export function meta({ data, params, error }: Route.MetaArgs) {
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  if (!data && error && !notFound) {
+    return [
+      { title: `페이지를 불러오지 못했어요 · ${SITE_NAME}` },
+      { name: "robots", content: "noindex" },
+    ];
+  }
   return buildCompanyMeta(data ?? null, params.id);
 }
 
@@ -74,7 +83,9 @@ export default function CompanyDetailRoute() {
       <CompanyDashboardHeader
         company={page.company}
         sortedCompanies={sortedCompanies}
-        onCompanyChange={(companyId) => navigate(`/company/${companyId}`)}
+        onCompanyChange={(companyId) =>
+          navigate(`/company/${companyId}${daysSearch(page.days)}`)
+        }
       />
       <div
         className={`detail-content ${refreshing ? "is-refreshing" : ""}`}
@@ -82,7 +93,11 @@ export default function CompanyDetailRoute() {
       >
         <CompanyFlowPanel page={page} onDaysChange={handleDaysChange} />
         <TodayCards today={page.today} />
-        <CompanyHistoryTable rows={page.rows} companyId={page.company.id} />
+        <CompanyHistoryTable
+          key={`${page.company.id}-${page.days}`}
+          rows={page.rows}
+          companyId={page.company.id}
+        />
       </div>
       <div className="data-note">
         <CircleHelp size={12} />

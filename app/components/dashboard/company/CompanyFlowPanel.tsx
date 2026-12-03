@@ -29,15 +29,21 @@ export function CompanyFlowPanel({
       }
     >
       <div className="chart-summary">
-        <strong>
-          <Money amount={summary.net_amount} />
-        </strong>
-        <span>
-          국민연금(연기금) 순매수 · 최근 {summary.collected_days}거래일
-        </span>
-        <span>
-          매수 {summary.buy_days}일 · 매도 {summary.sell_days}일
-        </span>
+        {summary.collected_days === 0 ? (
+          <span>최근 {page.days}거래일 수급 미수집</span>
+        ) : (
+          <>
+            <strong>
+              <Money amount={summary.net_amount} />
+            </strong>
+            <span>
+              국민연금(연기금) 순매수 · 최근 {summary.collected_days}거래일
+            </span>
+            <span>
+              매수 {summary.buy_days}일 · 매도 {summary.sell_days}일
+            </span>
+          </>
+        )}
         {change !== null && (
           <span>
             주가 {change > 0 ? "+" : ""}

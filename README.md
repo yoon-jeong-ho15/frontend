@@ -20,7 +20,7 @@ React Router, React, TypeScript, Supabase를 사용하는 거래 동향 대시�
 
 - **데이터 출처:** Supabase RPC `get_company_page(p_company_id, p_days)` 한 번으로 `company`, `rows`, `summary`, `today`를 받습니다. 호출 코드는 `app/services/companyPageService.ts`입니다. 금액은 백만원 단위이며, 수집되지 않은 날은 null로 두고 "미수집"/"수집되지 않음"으로 표시합니다. 0으로 채우지 않습니다.
 - **기간:** `?days=`로 30·90·180·365거래일을 선택합니다. 기본값 90은 URL에서 생략하고, 그 외 값은 90으로 처리합니다(`app/lib/companyPage.ts`).
-- **렌더링·캐시:** `app/routes/company-detail.tsx`의 `loader`/`headers`/`meta`가 담당합니다. 성공 응답은 `Cache-Control: public, max-age=0, s-maxage=600, stale-while-revalidate=3600`, 404와 오류는 `no-store`입니다(`app/lib/site.ts`).
+- **렌더링·캐시:** `app/routes/company-detail.tsx`의 `loader`/`headers`/`meta`가 담당합니다. 성공 응답은 `Cache-Control: public, max-age=0, s-maxage=540, stale-while-revalidate=60`, 404와 오류는 `no-store`입니다(`app/lib/site.ts`).
 - **표기:** 제목과 설명에는 "국민연금(연기금)", 숫자를 설명하는 본문에는 "연기금"을 씁니다. 이 값은 한국투자증권 '연기금 등' 분류라 국민연금 외 다른 연기금도 포함하며, 장 마감 후 수집하므로 실시간이 아닙니다.
 - **메타:** 종목별 title, description, canonical, Open Graph는 `app/lib/companyMeta.ts`에서 만듭니다. 공통 OG 이미지 `public/og-default.png`는 `node scripts/render-og.mjs`로 다시 생성합니다.
 - **검색 노출:** `sitemap.xml`은 정적 페이지와 모든 `/company/{id}`를 담습니다. `public/robots.txt`는 GPTBot, CCBot, ClaudeBot, Google-Extended, Bytespider, meta-externalagent(AI 학습 크롤러)를 차단하고 나머지는 허용합니다.

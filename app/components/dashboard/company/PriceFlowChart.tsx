@@ -66,7 +66,7 @@ export function PriceFlowChart({ rows }: { rows: CompanyPageRow[] }) {
             width={76}
             tick={{ fontSize: 10, fill: "var(--positive)" }}
             tickFormatter={(value: number) =>
-              formatCompactAmount(value).replace("원", "")
+              value === 0 ? "0" : formatCompactAmount(value).replace("원", "")
             }
           />
           <YAxis
@@ -80,6 +80,7 @@ export function PriceFlowChart({ rows }: { rows: CompanyPageRow[] }) {
             tickFormatter={(value: number) => value.toLocaleString("ko-KR")}
           />
           <Tooltip
+            filterNull={false}
             cursor={{ fill: "var(--muted)", radius: 5 }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
@@ -100,7 +101,11 @@ export function PriceFlowChart({ rows }: { rows: CompanyPageRow[] }) {
                       ? "수집되지 않음"
                       : formatCompactAmount(row.amount)}
                   </strong>
-                  <small>수정종가 {priceText(row)}</small>
+                  <small>
+                    {row.adjusted_close === null
+                      ? "주가 정보 없음"
+                      : `수정종가 ${priceText(row)}`}
+                  </small>
                 </div>
               );
             }}

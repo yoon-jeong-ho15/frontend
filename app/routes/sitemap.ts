@@ -11,7 +11,8 @@ export async function loader() {
         ...cacheHeaders(false),
       },
     });
-  } catch {
+  } catch (error) {
+    console.error("sitemap generation failed", error);
     return new Response("Sitemap unavailable", {
       status: 500,
       headers: { "Content-Type": "text/plain; charset=utf-8", ...cacheHeaders(true) },

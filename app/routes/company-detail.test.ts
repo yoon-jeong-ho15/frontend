@@ -7,6 +7,8 @@ vi.mock("~/services/companyPageService", () => ({
   fetchCompanyPage: () => state.result(),
 }));
 
+vi.mock("~/lib/supabase", () => ({ supabase: {} }));
+
 import { loader } from "./company-detail";
 
 const run = () =>

@@ -3,10 +3,15 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompanyDashboardHeader } from "./CompanyDashboardHeader";
+import { CompanyFlowPanel } from "./CompanyFlowPanel";
 import { CompanyHistoryTable } from "./CompanyHistoryTable";
 import { PriceFlowChart, priceText } from "./PriceFlowChart";
 import { TodayCards } from "./TodayCards";
-import type { CompanyPageRow, CompanyPageToday } from "~/types/companyPage";
+import type {
+  CompanyPage,
+  CompanyPageRow,
+  CompanyPageToday,
+} from "~/types/companyPage";
 
 let root: Root;
 let container: HTMLDivElement;
@@ -59,6 +64,44 @@ describe("company page components", () => {
   it("says history is too short for a newly added stock", async () => {
     await render(<TodayCards today={today({ history_days: 30 })} />);
     expect(container.textContent).toContain("비교할 이력이 부족해요");
+  });
+
+  it("omits the average line when history is shorter than 40 days", async () => {
+    await render(
+      <TodayCards today={today({ history_days: 30, prior_avg_abs: 0 })} />,
+    );
+    expect(container.textContent).not.toContain("최근 60거래일 평균");
+    await render(<TodayCards today={today({ history_days: 60 })} />);
+    expect(container.textContent).toContain("최근 60거래일 평균");
+  });
+
+  it("shows not-collected copy instead of zeros when nothing was collected", async () => {
+    const page: CompanyPage = {
+      as_of: "20261203",
+      days: 90,
+      company: {
+        id: "005930",
+        name: "삼성전자",
+        sector_name: null,
+        market: null,
+        market_cap_krw: null,
+        classification_as_of: null,
+      },
+      rows: [],
+      summary: {
+        collected_days: 0,
+        net_amount: 0,
+        buy_days: 0,
+        sell_days: 0,
+        price_change_pct: null,
+      },
+      today: today({ amount: null }),
+    };
+    await render(<CompanyFlowPanel page={page} onDaysChange={() => {}} />);
+    const text = container.querySelector(".chart-summary")!.textContent!;
+    expect(text).toContain("수급 미수집");
+    expect(text).not.toContain("0백만원");
+    expect(text).not.toContain("매수 0일");
   });
 
   it("marks missing and suspended days instead of showing zero", async () => {

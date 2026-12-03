@@ -48,7 +48,7 @@ export function TodayCards({ today }: { today: CompanyPageToday }) {
           label="평소와 비교"
           value={comparisonLabel(today)}
           detail={
-            today.prior_avg_abs === null
+            today.prior_avg_abs === null || today.history_days < 40
               ? null
               : `최근 60거래일 평균 ${formatCompactAmount(today.prior_avg_abs, false)}`
           }
