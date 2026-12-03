@@ -14,13 +14,13 @@ import { formatCompactAmount, shortDate } from "~/lib/format";
 import type { CompanyPageRow } from "~/types/companyPage";
 import { EmptyState } from "../shared";
 
-function priceText(row: CompanyPageRow) {
-  if (row.close === null) return "—";
+export function priceText(row: CompanyPageRow) {
+  if (row.adjusted_close === null) return "—";
   const pct =
     row.change_pct === null
       ? ""
       : ` (${row.change_pct > 0 ? "+" : ""}${row.change_pct.toFixed(1)}%)`;
-  return `${row.close.toLocaleString("ko-KR")}원${pct}`;
+  return `${row.adjusted_close.toLocaleString("ko-KR")}원${pct}`;
 }
 
 export function PriceFlowChart({ rows }: { rows: CompanyPageRow[] }) {
@@ -100,7 +100,7 @@ export function PriceFlowChart({ rows }: { rows: CompanyPageRow[] }) {
                       ? "수집되지 않음"
                       : formatCompactAmount(row.amount)}
                   </strong>
-                  <small>주가 {priceText(row)}</small>
+                  <small>수정종가 {priceText(row)}</small>
                 </div>
               );
             }}

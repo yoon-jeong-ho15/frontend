@@ -659,11 +659,11 @@
   font-size: 15px;
   font-weight: 650;
 }
-.today-cards {
+.metrics-grid.today-cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-@media (max-width: 720px) {
-  .today-cards {
+@media (max-width: 760px) {
+  .metrics-grid.today-cards {
     grid-template-columns: 1fr;
   }
 }

@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompanyDashboardHeader } from "./CompanyDashboardHeader";
 import { CompanyHistoryTable } from "./CompanyHistoryTable";
-import { PriceFlowChart } from "./PriceFlowChart";
+import { PriceFlowChart, priceText } from "./PriceFlowChart";
 import { TodayCards } from "./TodayCards";
 import type { CompanyPageRow, CompanyPageToday } from "~/types/companyPage";
 
@@ -102,6 +102,13 @@ describe("company page components", () => {
       expect(container.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(4),
     );
     expect(container.querySelectorAll(".recharts-line-curve")).toHaveLength(1);
+  });
+
+  it("formats the tooltip price from the adjusted close", () => {
+    expect(
+      priceText(row({ close: 400000, adjusted_close: 199700, change_pct: 2.1 })),
+    ).toBe("199,700원 (+2.1%)");
+    expect(priceText(row({ adjusted_close: null }))).toBe("—");
   });
 
   it("shows market cap and sector in the header", async () => {
