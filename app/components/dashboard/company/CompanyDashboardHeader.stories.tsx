@@ -16,11 +16,15 @@ const meta: Meta<typeof CompanyDashboardHeader> = {
     layout: "padded",
   },
   args: {
-    companyId: "005930",
-    companyName: "삼성전자",
+    company: {
+      id: "005930",
+      name: "삼성전자",
+      sector_name: "전기·전자",
+      market: "KOSPI200",
+      market_cap_krw: 1167501800000000,
+      classification_as_of: null,
+    },
     sortedCompanies: mockCompanies,
-    rangeDays: 30,
-    onRangeChange: () => {},
     onCompanyChange: () => {},
   },
 };
@@ -30,21 +34,32 @@ type Story = StoryObj<typeof CompanyDashboardHeader>;
 
 export const Default: Story = {};
 
-export const Range90DaysSelected: Story = {
+export const NoMarketCap: Story = {
   args: {
-    rangeDays: 90,
+    company: {
+      id: "005930",
+      name: "삼성전자",
+      sector_name: null,
+      market: "KOSPI200",
+      market_cap_krw: null,
+      classification_as_of: null,
+    },
   },
 };
 
-export const Range365DaysSelected: Story = {
-  args: {
-    rangeDays: 365,
-  },
+export const EmptyCompanyList: Story = {
+  args: { sortedCompanies: [] },
 };
 
 export const LongCompanyName: Story = {
   args: {
-    companyName: "에이치디현대인프라코어주식회사",
-    companyId: "042670",
+    company: {
+      id: "042670",
+      name: "에이치디현대인프라코어주식회사",
+      sector_name: "기계·장비",
+      market: "KOSPI200",
+      market_cap_krw: 3200000000000,
+      classification_as_of: null,
+    },
   },
 };

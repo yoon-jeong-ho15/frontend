@@ -4,6 +4,7 @@ import {
   comparisonLabel,
   daysSearch,
   describeCompanyPage,
+  monthDayLabel,
   parseDays,
   streakText,
 } from "./companyPage";
@@ -60,6 +61,13 @@ describe("parseDays", () => {
   it("daysSearch omits the default", () => {
     expect(daysSearch(90)).toBe("");
     expect(daysSearch(30)).toBe("?days=30");
+  });
+});
+
+describe("monthDayLabel", () => {
+  it("drops leading zeros", () => {
+    expect(monthDayLabel("20261203")).toBe("12월 3일");
+    expect(monthDayLabel("20260105")).toBe("1월 5일");
   });
 });
 

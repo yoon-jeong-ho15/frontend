@@ -18,6 +18,10 @@ export function daysSearch(days: RangeDays): string {
   return days === DEFAULT_DAYS ? "" : `?days=${days}`;
 }
 
+export function monthDayLabel(date: string): string {
+  return `${Number(date.slice(4, 6))}월 ${Number(date.slice(6, 8))}일`;
+}
+
 export function streakText(today: CompanyPageToday): string {
   if (today.streak_days > 0) return `${today.streak_days}일째 순매수`;
   if (today.streak_days < 0) return `${-today.streak_days}일째 순매도`;
@@ -69,10 +73,8 @@ export function describeCompanyPage(page: CompanyPage): {
   title: string;
   description: string;
 } {
-  const month = Number(page.as_of.slice(4, 6));
-  const day = Number(page.as_of.slice(6, 8));
   return {
     title: `${page.company.name} 국민연금(연기금) 매매 동향 · ${SITE_NAME}`,
-    description: `${month}월 ${day}일 기준 ${todayClause(page.today)}. ${periodClause(page)}${priceClause(page.summary.price_change_pct)}.`,
+    description: `${monthDayLabel(page.as_of)} 기준 ${todayClause(page.today)}. ${periodClause(page)}${priceClause(page.summary.price_change_pct)}.`,
   };
 }

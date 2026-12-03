@@ -648,6 +648,25 @@
 .legend-dot.sell {
   background: var(--negative);
 }
+.legend-line {
+  width: 12px;
+  height: 2px;
+  display: inline-block;
+  background: var(--foreground);
+}
+.today-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.today-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 720px) {
+  .today-cards {
+    grid-template-columns: 1fr;
+  }
+}
 .flow-chart {
   height: 255px;
   width: 100%;
