@@ -1,100 +1,91 @@
 import { useMemo } from "react";
-import { ArrowLeft, CircleHelp, RefreshCw } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router";
+import { ArrowLeft, CircleHelp } from "lucide-react";
+import {
+  data,
+  Link,
+  useLoaderData,
+  useNavigate,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import type { Route } from "./+types/company-detail";
-import { useCompanyDetailData } from "~/hooks/useCompanyDetailData";
+import { fetchCompanyList } from "~/services/companyService";
+import { fetchCompanyPage } from "~/services/companyPageService";
+import { daysSearch, parseDays } from "~/lib/companyPage";
+import { buildCompanyMeta } from "~/lib/companyMeta";
+import { cacheHeaders } from "~/lib/site";
+import { useAsyncData } from "~/hooks/useAsyncData";
+import type { Company } from "~/types/domain";
+import type { RangeDays } from "~/types/companyPage";
 import { CompanyDashboardHeader } from "~/components/dashboard/company/CompanyDashboardHeader";
-import { CompanyMetricsGrid } from "~/components/dashboard/company/CompanyMetricsGrid";
-import { CompanyChart } from "~/components/dashboard/company/CompanyChart";
+import { CompanyFlowPanel } from "~/components/dashboard/company/CompanyFlowPanel";
+import { TodayCards } from "~/components/dashboard/company/TodayCards";
 import { CompanyHistoryTable } from "~/components/dashboard/company/CompanyHistoryTable";
-import { ErrorState, LoadingState } from "~/components/dashboard/shared";
 
-export function meta({ params }: Route.MetaArgs) {
-  return [{ title: `${params.id} 기업별 수급 분석 · NPS today` }];
+// Rendering the app-level boundary here lets meta() run for the 404 (noindex).
+// no-store is set on the thrown response because errorHeaders was not applied.
+export { ErrorBoundary } from "~/root";
+
+const EMPTY_COMPANIES: Company[] = [];
+
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const days = parseDays(new URL(request.url).searchParams.get("days"));
+  const page = await fetchCompanyPage(params.id, days, request.signal);
+  if (!page) throw data(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
+  return page;
 }
+
+export function headers({ errorHeaders }: Route.HeadersArgs) {
+  return cacheHeaders(Boolean(errorHeaders));
+}
+
+export function meta({ data, params }: Route.MetaArgs) {
+  return buildCompanyMeta(data ?? null, params.id);
+}
+
 export default function CompanyDetailRoute() {
-  const { id } = useParams();
+  const page = useLoaderData<typeof loader>();
   const navigate = useNavigate();
-  const {
-    allCompanies,
-    historicalData,
-    companyName,
-    rangeDays,
-    handleRangeChange,
-    initialLoading,
-    dataLoading,
-    error,
-  } = useCompanyDetailData(id);
+  const navigation = useNavigation();
+  const [, setSearchParams] = useSearchParams();
+  const companies = useAsyncData(fetchCompanyList, EMPTY_COMPANIES, "companies");
   const sortedCompanies = useMemo(
-    () => [...allCompanies].sort((a, b) => a.name.localeCompare(b.name, "ko")),
-    [allCompanies],
+    () =>
+      [...companies.data].sort((a, b) => a.name.localeCompare(b.name, "ko")),
+    [companies.data],
   );
-  const metrics = useMemo(() => {
-    const totalDays = historicalData.length;
-    const totalAmount = historicalData.reduce(
-      (sum, row) => sum + row.amount,
-      0,
-    );
-    const totalQuantity = historicalData.reduce(
-      (sum, row) => sum + row.quantity,
-      0,
-    );
-    const buyDays = historicalData.filter((row) => row.amount > 0).length;
-    const sellDays = historicalData.filter((row) => row.amount < 0).length;
-    return {
-      totalAmount,
-      totalQuantity,
-      buyDays,
-      sellDays,
-      totalDays,
-      buyRatio: totalDays ? (buyDays / totalDays) * 100 : 0,
-      avgAmount: totalDays ? totalAmount / totalDays : 0,
-    };
-  }, [historicalData]);
+  const refreshing = navigation.state === "loading";
+  const handleDaysChange = (days: RangeDays) =>
+    setSearchParams(daysSearch(days), { preventScrollReset: true });
   return (
     <main className="dashboard-page">
       <Link className="back-link" to="/company">
         <ArrowLeft size={14} /> 종목 탐색으로 돌아가기
       </Link>
-      {initialLoading ? (
-        <LoadingState />
-      ) : error || !id ? (
-        <ErrorState message={error || "기업을 찾을 수 없습니다."} />
-      ) : (
-        <>
-          <CompanyDashboardHeader
-            companyId={id}
-            companyName={
-              allCompanies.find((company) => company.id === id)?.name ||
-              companyName
-            }
-            sortedCompanies={sortedCompanies}
-            rangeDays={rangeDays}
-            onRangeChange={handleRangeChange}
-            onCompanyChange={(companyId) => navigate(`/company/${companyId}`)}
-          />
-          {dataLoading && (
-            <div className="refresh-indicator" role="status">
-              <RefreshCw size={13} /> 선택한 기간의 거래 내역을 불러오는 중...
-            </div>
-          )}
-          <div
-            className={`detail-content ${dataLoading ? "is-refreshing" : ""}`}
-            aria-busy={dataLoading}
-          >
-            <CompanyMetricsGrid metrics={metrics} />
-            <CompanyChart chronologicalData={[...historicalData].reverse()} />
-            <CompanyHistoryTable data={historicalData} />
-          </div>
-          <div className="data-note">
-            <CircleHelp size={12} />
-            <span>
-              선택한 거래일 수 이내에서 실제 수집된 기록을 표시합니다. 금액과
-              수량의 순매수 방향은 다를 수 있습니다.
-            </span>
-          </div>
-        </>
-      )}
+      <CompanyDashboardHeader
+        company={page.company}
+        sortedCompanies={sortedCompanies}
+        onCompanyChange={(companyId) => navigate(`/company/${companyId}`)}
+      />
+      <div
+        className={`detail-content ${refreshing ? "is-refreshing" : ""}`}
+        aria-busy={refreshing}
+      >
+        <CompanyFlowPanel page={page} onDaysChange={handleDaysChange} />
+        <TodayCards today={page.today} />
+        <CompanyHistoryTable rows={page.rows} companyId={page.company.id} />
+      </div>
+      <div className="data-note">
+        <CircleHelp size={12} />
+        <span>
+          국민연금(연기금)은 한국투자증권 '연기금 등' 분류로, 국민연금 외
+          공무원·사학연금과 각종 기금을 포함합니다. 장 마감 후 수집한 값이며
+          실시간 시세가 아닙니다. 수집되지 않은 날은 0으로 채우지 않습니다.
+        </span>
+      </div>
     </main>
   );
 }
