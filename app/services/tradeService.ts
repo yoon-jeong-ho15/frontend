@@ -14,23 +14,6 @@ function normalizeRecord(record: NetBuyRecord): NetBuyRecord {
   return { ...record, quantity, amount };
 }
 
-export async function fetchCompanyNetBuyHistory(
-  companyId: string,
-  limitDays: number = 30,
-  signal = new AbortController().signal,
-): Promise<NetBuyRecord[]> {
-  const { data, error } = await supabase
-    .from(FUND_NET_BUY_TABLE)
-    .select(TRADE_COLUMNS)
-    .eq("company_id", companyId)
-    .order("date", { ascending: false })
-    .limit(limitDays)
-    .abortSignal(signal);
-  if (error)
-    throw new Error(`기업 거래 내역을 불러오지 못했습니다: ${error.message}`);
-  return (data || []).map(normalizeRecord);
-}
-
 export async function fetchDateNetBuyRecords(
   date: string,
   signal = new AbortController().signal,

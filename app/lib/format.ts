@@ -68,3 +68,23 @@ export function shortDate(date: string) {
     ? `${date.slice(0, 4)}.${date.slice(4, 6)}.${date.slice(6, 8)}`
     : date;
 }
+
+// Meta-copy formatter: ASCII sign, amounts in millions of KRW shown as 억/조.
+export function formatEok(amountMillions: number) {
+  const eok = Math.round(Math.abs(amountMillions) / 100);
+  if (eok === 0) return "0억";
+  const sign = amountMillions < 0 ? "-" : "+";
+  if (eok >= 10_000) {
+    const jo = Math.abs(amountMillions) / 1_000_000;
+    return `${sign}${jo.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}조`;
+  }
+  return `${sign}${eok.toLocaleString("ko-KR")}억`;
+}
+
+// Market cap in KRW, truncated toward zero to the display unit.
+export function formatMarketCap(krw: number) {
+  if (krw >= 1_000_000_000_000) {
+    return `${Math.trunc(krw / 1_000_000_000_000).toLocaleString("ko-KR")}조`;
+  }
+  return `${Math.trunc(krw / 100_000_000).toLocaleString("ko-KR")}억`;
+}

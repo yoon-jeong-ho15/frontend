@@ -1,16 +1,26 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CompanyHistoryTable } from "./CompanyHistoryTable";
 import { MemoryRouter } from "react-router";
+import type { CompanyPageRow } from "~/types/companyPage";
 
-const mockRecords = [
-  { date: "20260619", company_id: "005930", quantity: 95000, amount: 6650 },
-  { date: "20260618", company_id: "005930", quantity: -40000, amount: -2800 },
-  { date: "20260617", company_id: "005930", quantity: 120000, amount: 8400 },
-  { date: "20260616", company_id: "005930", quantity: 60000, amount: 4200 },
-  { date: "20260615", company_id: "005930", quantity: -10000, amount: -700 },
-  { date: "20260614", company_id: "005930", quantity: 45000, amount: 3150 },
-  { date: "20260613", company_id: "005930", quantity: 80000, amount: 5600 },
-];
+const mockRows = [
+  [20, 6650, 95000, 1.4, 70000, 1.2],
+  [19, -2800, -40000, 0.6, 69500, -0.7],
+  [18, null, null, null, null, null],
+  [17, 8400, 120000, 1.9, 70200, 0.4],
+  [16, 4200, 60000, 0.9, 69900, 0.3],
+  [15, -700, -10000, 0.2, 69700, -0.3],
+  [14, 3150, 45000, 0.7, 69900, 0.1],
+].reverse().map(([day, amount, quantity, turnover_pct, close, change_pct]) => ({
+  date: `202606${day}`,
+  amount,
+  quantity,
+  adjusted_close: close,
+  close,
+  change_pct,
+  turnover_krw: null,
+  turnover_pct,
+})) as CompanyPageRow[];
 
 const meta: Meta<typeof CompanyHistoryTable> = {
   title: "Dashboard/Company/CompanyHistoryTable",
@@ -32,12 +42,14 @@ type Story = StoryObj<typeof CompanyHistoryTable>;
 
 export const Default: Story = {
   args: {
-    data: mockRecords,
+    rows: mockRows,
+    companyId: "005930",
   },
 };
 
 export const Empty: Story = {
   args: {
-    data: [],
+    rows: [],
+    companyId: "005930",
   },
 };

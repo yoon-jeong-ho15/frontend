@@ -23,13 +23,3 @@ export interface DayDashboardMetrics {
   buyCount: number;
   sellCount: number;
 }
-
-export interface CompanyDashboardMetrics {
-  totalAmount: number;
-  totalQuantity: number;
-  buyDays: number;
-  sellDays: number;
-  buyRatio: number;
-  avgAmount: number;
-  totalDays: number;
-}
