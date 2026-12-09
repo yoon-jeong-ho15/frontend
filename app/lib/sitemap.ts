@@ -1,6 +1,6 @@
 import { absoluteUrl } from "./site";
 
-const STATIC_PATHS = ["/", "/trend", "/company", "/date"];
+const STATIC_PATHS = ["/", "/dashboard", "/trend", "/company", "/date"];
 
 export function sitemapXml(companyIds: string[]): string {
   const paths = [

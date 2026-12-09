@@ -1,7 +1,8 @@
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
 export default [
-  index("routes/home.tsx"),
+  index("routes/today.tsx"),
+  route("dashboard", "routes/dashboard.tsx"),
   route("date", "routes/date-list.tsx"),
   route("date/:date", "routes/date-detail.tsx"),
   route("company", "routes/company-list.tsx"),

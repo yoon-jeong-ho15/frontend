@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, CircleHelp } from "lucide-react";
 import { Link } from "react-router";
-import type { Route } from "./+types/home";
+import type { Route } from "./+types/dashboard";
 import { useOverview } from "~/hooks/useOverview";
 import { useWatchlist } from "~/hooks/useWatchlist";
 import { EmptyState, ErrorState, LoadingState, PageHeading, Panel, SegmentedControl } from "~/components/dashboard/shared";
@@ -21,7 +21,7 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Home() {
+export default function Dashboard() {
   const [windowDays, setWindowDays] = useState<InsightWindow>(5);
   const { data, loading, initialLoading, error } = useOverview(windowDays);
   const { ids, toggle } = useWatchlist();

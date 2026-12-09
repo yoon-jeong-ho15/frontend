@@ -8,6 +8,7 @@ import {
   CircleHelp,
   Command,
   LayoutDashboard,
+  Newspaper,
   Search,
   Star,
   TrendingUp,
@@ -18,7 +19,8 @@ import { SearchDialog } from "./SearchDialog";
 import { AccountButton } from "./auth/AccountButton";
 
 const navigation = [
-  { name: "대시보드", href: "/", icon: LayoutDashboard },
+  { name: "오늘", href: "/", icon: Newspaper },
+  { name: "대시보드", href: "/dashboard", icon: LayoutDashboard },
   { name: "수급 트렌드", href: "/trend", icon: TrendingUp },
   { name: "거래 캘린더", href: "/date", icon: CalendarDays },
   { name: "종목 탐색", href: "/company", icon: BarChart3 },

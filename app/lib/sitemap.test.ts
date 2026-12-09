@@ -11,7 +11,8 @@ describe("sitemapXml", () => {
 
   it("lists static pages and each company", () => {
     expect(xml).toContain("<loc>https://nps.yoonjeongho.com/</loc>");
+    expect(xml).toContain("<loc>https://nps.yoonjeongho.com/dashboard</loc>");
     expect(xml).toContain("<loc>https://nps.yoonjeongho.com/company/0126Z0</loc>");
-    expect(xml.match(/<url>/g)).toHaveLength(6);
+    expect(xml.match(/<url>/g)).toHaveLength(7);
   });
 });

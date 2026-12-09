@@ -60,7 +60,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         : "페이지를 불러오지 못했어요";
     details =
       error.status === 404
-        ? "주소를 확인하거나 대시보드에서 다시 시작해보세요."
+        ? "주소를 확인하거나 처음 화면에서 다시 시작해보세요."
         : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
@@ -73,7 +73,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         <h1>{message}</h1>
         <p>{details}</p>
         <Link className="button button-primary" to="/">
-          대시보드로 돌아가기
+          처음으로 돌아가기
         </Link>
         {stack && (
           <pre className="w-full p-4 overflow-x-auto">
