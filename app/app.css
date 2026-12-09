@@ -2272,3 +2272,187 @@
   .tr-stage-row .tr-halves { flex: 1; justify-content: flex-start; padding-left: 40px; }
   .tr-stage-row .ov-row-values { flex-direction: row; align-items: center; gap: 5px; min-width: 0; }
 }
+
+/* Sign-in and account */
+.login-button {
+  padding: 6px 11px;
+}
+a.workspace-avatar {
+  text-decoration: none;
+}
+a.workspace-avatar:hover {
+  background: #e4dbfa;
+}
+.login-dialog {
+  top: 14vh;
+  width: min(420px, calc(100% - 32px));
+}
+.login-dialog-body {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px 22px;
+}
+.login-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.login-dialog-head h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.login-dialog-lead {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.login-google {
+  width: 100%;
+  padding: 11px 13px;
+  font-size: 12px;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+.login-form {
+  display: grid;
+  gap: 8px;
+}
+.login-form label {
+  font-size: 11px;
+  font-weight: 550;
+}
+.login-form input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 13px;
+}
+.login-form input:focus-visible {
+  outline: 2px solid #7860da55;
+  border-color: #7860da;
+}
+.login-form .button {
+  padding: 11px 13px;
+  font-size: 12px;
+}
+.login-sent {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 14px;
+  border-radius: 9px;
+  background: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.login-sent svg {
+  color: #7860da;
+}
+.login-error {
+  color: #d92d20;
+  font-size: 11px;
+}
+.account-page .panel {
+  max-width: 760px;
+}
+.account-page .panel > :not(.panel-heading):not(dialog) {
+  margin: 0 22px 12px;
+}
+.account-page .panel > :not(.panel-heading):not(dialog):last-child {
+  margin-bottom: 22px;
+}
+.account-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.account-message {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.account-row > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.account-row strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.account-row p {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.account-row-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #f0ebfc;
+  color: #7860da;
+  flex-shrink: 0;
+}
+.switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--border);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0003;
+  transition: transform 0.15s;
+}
+.switch[aria-checked="true"] {
+  background: #7860da;
+}
+.switch[aria-checked="true"] span {
+  transform: translateX(18px);
+}
+.switch:disabled {
+  opacity: 0.5;
+}
+.switch:focus-visible {
+  outline: 2px solid #7860da;
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .login-button span {
+    display: none;
+  }
+  .account-row {
+    flex-wrap: wrap;
+  }
+}
