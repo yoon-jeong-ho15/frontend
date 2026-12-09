@@ -2311,56 +2311,6 @@ a.workspace-avatar:hover {
   padding: 11px 13px;
   font-size: 12px;
 }
-.login-divider {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted-foreground);
-  font-size: 10px;
-}
-.login-divider::before,
-.login-divider::after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid var(--border);
-}
-.login-form {
-  display: grid;
-  gap: 8px;
-}
-.login-form label {
-  font-size: 11px;
-  font-weight: 550;
-}
-.login-form input {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 13px;
-}
-.login-form input:focus-visible {
-  outline: 2px solid #7860da55;
-  border-color: #7860da;
-}
-.login-form .button {
-  padding: 11px 13px;
-  font-size: 12px;
-}
-.login-sent {
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-  padding: 14px;
-  border-radius: 9px;
-  background: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-}
-.login-sent svg {
-  color: #7860da;
-}
 .login-error {
   color: #d92d20;
   font-size: 11px;

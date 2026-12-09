@@ -12,10 +12,6 @@ export function meta({}: Route.MetaArgs) {
   return [{ title: "계정과 알림 · NPS today" }, { name: "robots", content: "noindex" }];
 }
 
-function providerLabel(provider: unknown) {
-  return provider === "google" ? "Google 계정으로" : "이메일 링크로";
-}
-
 export default function AccountRoute() {
   const { ready, user } = useAuth();
   const { ids, syncing, error: watchlistError } = useWatchlist();
@@ -64,7 +60,7 @@ export default function AccountRoute() {
       {!ready ? (
         <LoadingState />
       ) : !user ? (
-        <Panel title="로그인이 필요해요" description="Google 계정이나 이메일 링크로 로그인할 수 있어요. 비밀번호는 필요 없어요.">
+        <Panel title="로그인이 필요해요" description="Google 계정으로 로그인할 수 있어요. 따로 가입하거나 비밀번호를 만들 필요는 없어요.">
           <div className="account-actions">
             <button type="button" className="button button-primary" onClick={() => setLoginOpen(true)}>
               <LogIn size={15} /> 로그인
@@ -105,7 +101,7 @@ export default function AccountRoute() {
               <Link className="button button-secondary" to="/company?view=watchlist">관심 종목 보기</Link>
             </div>
           </Panel>
-          <Panel title="로그인 정보" description={`${providerLabel(user.app_metadata?.provider)} 로그인했어요.`}>
+          <Panel title="로그인 정보" description="Google 계정으로 로그인했어요.">
             <div className="account-row">
               <div>
                 <strong>{user.email}</strong>

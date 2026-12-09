@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Mail, X } from "lucide-react";
-import { isValidEmail, signInWithEmail, signInWithGoogle } from "~/lib/auth";
+import { X } from "lucide-react";
+import { signInWithGoogle } from "~/lib/auth";
 
 function GoogleMark() {
   return (
@@ -15,37 +15,19 @@ function GoogleMark() {
 
 export function LoginDialog({ onClose, reason }: { onClose: () => void; reason?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "redirecting">("idle");
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
 
-  async function sendLink(event: React.FormEvent) {
-    event.preventDefault();
-    if (!isValidEmail(email)) {
-      setError("이메일 주소를 확인해주세요.");
-      return;
-    }
-    setStatus("sending");
-    setError(null);
-    try {
-      await signInWithEmail(email.trim());
-      setStatus("sent");
-    } catch {
-      setStatus("idle");
-      setError("로그인 링크를 보내지 못했어요. 잠시 후 다시 시도해주세요.");
-    }
-  }
-
   async function google() {
-    setStatus("redirecting");
+    setRedirecting(true);
     setError(null);
     try {
       await signInWithGoogle();
     } catch {
-      setStatus("idle");
+      setRedirecting(false);
       setError("Google 로그인을 시작하지 못했어요. 잠시 후 다시 시도해주세요.");
     }
   }
@@ -68,49 +50,13 @@ export function LoginDialog({ onClose, reason }: { onClose: () => void; reason?:
           </button>
         </div>
         <p className="login-dialog-lead">
-          {reason ?? "로그인하면 관심 종목이 계정에 저장되고, 매일 장 마감 후 관심 종목의 연기금 수급을 이메일로 받아볼 수 있어요."}
+          {reason ?? "로그인하면 관심 종목이 계정에 저장되고, 매일 장 마감 후 관심 종목의 연기금 수급을 Google 계정 이메일로 받아볼 수 있어요."}
         </p>
-        {status === "sent" ? (
-          <div className="login-sent" role="status">
-            <Mail size={20} />
-            <p>
-              <strong>{email.trim()}</strong>로 로그인 링크를 보냈어요. 메일의 링크를 누르면 이 페이지로 돌아와 로그인됩니다.
-            </p>
-            <button type="button" className="button button-secondary" onClick={() => setStatus("idle")}>
-              다른 주소로 받기
-            </button>
-          </div>
-        ) : (
-          <>
-            <button
-              type="button"
-              className="button button-secondary login-google"
-              onClick={google}
-              disabled={status !== "idle"}
-            >
-              <GoogleMark /> {status === "redirecting" ? "Google로 이동하는 중..." : "Google 계정으로 계속하기"}
-            </button>
-            <div className="login-divider"><span>또는 이메일로</span></div>
-            <form className="login-form" onSubmit={sendLink} noValidate>
-              <label htmlFor="login-email">이메일</label>
-              <input
-                id="login-email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                aria-invalid={Boolean(error) || undefined}
-                aria-describedby={error ? "login-error" : undefined}
-              />
-              <button type="submit" className="button button-primary" disabled={status !== "idle"}>
-                {status === "sending" ? "보내는 중..." : "로그인 링크 받기"}
-              </button>
-            </form>
-          </>
-        )}
+        <button type="button" className="button button-secondary login-google" onClick={google} disabled={redirecting}>
+          <GoogleMark /> {redirecting ? "Google로 이동하는 중..." : "Google 계정으로 계속하기"}
+        </button>
         {error && (
-          <p id="login-error" className="login-error" role="alert">
+          <p className="login-error" role="alert">
             {error}
           </p>
         )}

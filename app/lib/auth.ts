@@ -47,17 +47,9 @@ export function useAuth(): AuthState {
   return useSyncExternalStore(subscribe, () => state, () => serverState);
 }
 
-/** Where a sign-in link or Google should send the person back to: the page they were on. */
+/** Where Google should send the person back to: the page they were on. */
 function returnUrl() {
   return `${window.location.origin}${window.location.pathname}${window.location.search}`;
-}
-
-export async function signInWithEmail(email: string) {
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: returnUrl(), shouldCreateUser: true },
-  });
-  if (error) throw error;
 }
 
 export async function signInWithGoogle() {
@@ -71,8 +63,4 @@ export async function signInWithGoogle() {
 export async function signOut() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
-}
-
-export function isValidEmail(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
