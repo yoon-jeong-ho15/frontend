@@ -103,6 +103,7 @@ export default function Today() {
   return (
     <main className="dashboard-page today-page">
       <header className="today-hero">
+        <div className="today-hero-main">
         <span className="today-date">{formatDateWithWeekday(today.date)} 장 마감 기준</span>
         <h1>
           오늘 연기금은 주식을{" "}
@@ -120,10 +121,22 @@ export default function Today() {
           풀어서 정리했어요. 그래프와 표로 더 자세히 보고 싶다면 아래 버튼을 눌러 대시보드로 넘어가세요.
         </p>
         <DetailButton />
+        </div>
+          <section className="today-key" aria-labelledby="today-key-title">
+            <h2 id="today-key-title">오늘의 핵심</h2>
+            <KeyTakeaways
+            marketLine={marketSentence(pulse)}
+            focus={focus}
+            net={today.net_amount}
+            signals={signals.buy}
+            divergence={divergence}
+          />
+          </section>
       </header>
 
       <section className="today-glossary" aria-labelledby="today-glossary-title">
         <h2 id="today-glossary-title"><BookOpen size={15} /> 읽기 전에, 단어 몇 개만</h2>
+        <div className="today-glossary-items">
         <p>
           <strong>연기금</strong>은 국민연금, 공무원연금, 사학연금처럼 많은 사람의 노후 자금과 나라의 각종 기금을 모아 대신 굴리는
           기관들이에요. 맡은 돈이 워낙 커서 주식시장의 &lsquo;큰손&rsquo;으로 불리고, 이들이 무엇을 사고파는지 지켜보는 사람이 많아요.
@@ -136,20 +149,10 @@ export default function Today() {
           <strong>코스피</strong>는 우리나라 대표 주식시장의 전체 주가 흐름을 하나로 나타낸 지수예요. 코스피가 오르면 대체로 주가가
           오른 날이에요. 이 사이트는 그중 규모가 큰 대표 종목(KOSPI 200)을 살펴봐요.
         </p>
+        </div>
       </section>
 
-      <article className="today-report">
-        <section className="today-key" aria-labelledby="today-key-title">
-          <h2 id="today-key-title">오늘의 핵심</h2>
-          <KeyTakeaways
-            marketLine={marketSentence(pulse)}
-            focus={focus}
-            net={today.net_amount}
-            signals={signals.buy}
-            divergence={divergence}
-          />
-        </section>
-
+      <article className="today-report today-grid">
         <ReportSection title="오늘 하루는 어땠나요">
           <p>{strengthSentence(pulse)}</p>
           <p>{breadthSentence(pulse)}</p>
@@ -187,7 +190,7 @@ export default function Today() {
           </ReportSection>
         )}
 
-        <ReportSection title="이 정보를 어떻게 활용하면 좋을까요">
+        <ReportSection title="이 정보를 어떻게 활용하면 좋을까요" wide>
           <p>
             하루치 숫자 하나보다는 <strong>며칠째 이어지는 흐름</strong>과 <strong>여러 신호가 같은 방향을 가리키는지</strong>를 보는 게 좋아요.
             하루 크게 산 것은 일정 조정이나 한 번의 비중 맞추기일 수도 있지만, 방향을 바꾼 뒤 꾸준히 사들이는 종목은 연기금이 그 종목을
@@ -225,9 +228,9 @@ export default function Today() {
   );
 }
 
-function ReportSection({ title, children }: { title: string; children: ReactNode }) {
+function ReportSection({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
   return (
-    <section className="today-section">
+    <section className={`today-section ${wide ? "today-section-wide" : ""}`}>
       <h2>{title}</h2>
       {children}
     </section>

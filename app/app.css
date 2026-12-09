@@ -2375,47 +2375,55 @@ a.workspace-avatar:hover {
 }
 
 /* 오늘: plain-language daily report */
-.today-page { max-width: 760px; gap: 20px; padding-bottom: 8px; }
+.today-page { max-width: 1480px; gap: 20px; padding-bottom: 8px; }
 .today-hero {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
-  padding: 28px 30px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-}
-.today-date { font-size: 12px; font-weight: 550; color: var(--primary); }
-.today-hero h1 { font-size: 27px; font-weight: 700; letter-spacing: -1px; line-height: 1.4; word-break: keep-all; }
-.today-hero h1 .positive, .today-hero h1 .negative { font-variant-numeric: tabular-nums; }
-.today-hero p { font-size: 14px; line-height: 1.8; color: var(--muted-foreground); word-break: keep-all; }
-.today-hero .button, .today-closing .button { font-size: 13px; padding: 10px 16px; }
-.today-glossary { padding: 22px 26px; background: var(--accent); border-radius: 14px; display: flex; flex-direction: column; gap: 10px; }
-.today-glossary h2 { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; color: var(--primary); margin-bottom: 2px; }
-.today-glossary p { font-size: 14px; line-height: 1.85; word-break: keep-all; }
-.today-glossary strong { color: var(--primary); }
-.today-report {
-  display: flex; flex-direction: column; gap: 30px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: stretch;
   padding: 30px 32px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
 }
-.today-key { display: flex; flex-direction: column; gap: 10px; margin: -6px -8px 0; padding: 20px 22px; border-radius: 12px; background: var(--accent); }
+.today-hero-main { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; justify-content: center; }
+.today-date { font-size: 12px; font-weight: 550; color: var(--primary); }
+.today-hero h1 { font-size: 30px; font-weight: 700; letter-spacing: -1px; line-height: 1.4; word-break: keep-all; }
+.today-hero h1 .positive, .today-hero h1 .negative { font-variant-numeric: tabular-nums; }
+.today-hero-main p { font-size: 14px; line-height: 1.8; color: var(--muted-foreground); word-break: keep-all; }
+.today-hero .button, .today-closing .button { font-size: 13px; padding: 10px 16px; }
+.today-key { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px; border-radius: 12px; background: var(--accent); }
 .today-key h2 { font-size: 13px; font-weight: 700; color: var(--primary); letter-spacing: 0.2px; }
-.today-key p { font-size: 15.5px; line-height: 1.9; font-weight: 500; word-break: keep-all; }
-.today-key + .today-section { padding-top: 0; border-top: 0; }
-.today-section { display: flex; flex-direction: column; gap: 12px; }
-.today-section + .today-section { padding-top: 28px; border-top: 1px solid var(--border); }
-.today-section h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.5; }
+.today-key p { font-size: 15px; line-height: 1.9; font-weight: 500; word-break: keep-all; }
+.today-glossary { padding: 22px 26px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.today-glossary h2 { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; color: var(--primary); margin-bottom: 12px; }
+.today-glossary-items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.today-glossary p { font-size: 14px; line-height: 1.85; word-break: keep-all; }
+.today-glossary strong { color: var(--primary); }
+.today-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.today-section {
+  display: flex; flex-direction: column; gap: 12px; padding: 26px 28px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+}
+.today-section-wide { grid-column: 1 / -1; }
+.today-section-wide p { max-width: 1100px; }
+.today-section h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.5; }
 .today-section p { font-size: 15px; line-height: 1.95; word-break: keep-all; }
 .today-link { font-weight: 650; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 45%, transparent); text-underline-offset: 3px; }
 .today-link:hover { color: var(--primary); }
 .today-closing {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 22px 26px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 22px 28px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
 }
 .today-closing h2 { font-size: 15px; font-weight: 700; }
 .today-closing p { font-size: 13px; color: var(--muted-foreground); margin-top: 5px; line-height: 1.7; word-break: keep-all; }
+@media (max-width: 1100px) {
+  .today-hero { grid-template-columns: minmax(0, 1fr); }
+  .today-grid { grid-template-columns: minmax(0, 1fr); }
+  .today-glossary-items { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
 @media (max-width: 760px) {
-  .today-hero { padding: 22px 20px; }
+  .today-hero { padding: 22px 20px; gap: 20px; }
   .today-hero h1 { font-size: 22px; }
+  .today-key { padding: 18px 18px; }
+  .today-key p { font-size: 14.5px; }
   .today-glossary { padding: 18px 20px; }
-  .today-report { padding: 22px 20px; gap: 24px; }
-  .today-section + .today-section { padding-top: 22px; }
-  .today-section h2 { font-size: 17px; }
+  .today-section { padding: 20px; }
+  .today-section h2 { font-size: 16px; }
   .today-section p { font-size: 14.5px; }
   .today-closing { flex-direction: column; align-items: flex-start; padding: 20px; }
 }
