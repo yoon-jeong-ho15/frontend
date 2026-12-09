@@ -11,8 +11,17 @@ export function headline(net: number) {
   return { verb: net > 0 ? "어치 더 샀어요" : "어치 더 팔았어요", amount: amount(net) };
 }
 
+/** A day whose net flow is tiny next to a usual day: direction is noise, not a stance. */
+export function isQuiet(pulse: MarketPulse) {
+  return pulse.averageAbs > 0 && Math.abs(pulse.today.net_amount) < pulse.averageAbs * 0.15;
+}
+
 export function strengthSentence(pulse: MarketPulse) {
   const { percentile, priorDays, today, averageAbs } = pulse;
+  const usual = averageAbs ? `연기금은 보통 하루에 ${amount(averageAbs)} 안팎을 한쪽으로 사거나 팔아요.` : "";
+  if (isQuiet(pulse)) {
+    return `${usual} 오늘은 사고판 금액 차이가 ${amount(today.net_amount)}에 그쳐서, 전체로는 사실상 방향이 없는 날이었어요.`.trim();
+  }
   const rank =
     percentile === null ? "아직 쌓인 기록이 적어서 평소와 순위를 매겨 보기는 어려워요."
       : percentile >= 95 ? `최근 ${priorDays}거래일과 견주면 가장 많이 산 축에 드는 날이에요.`
@@ -23,10 +32,10 @@ export function strengthSentence(pulse: MarketPulse) {
   if (!averageAbs) return rank;
   const ratio = Math.abs(today.net_amount) / averageAbs;
   const size =
-    ratio >= 1.5 ? `평소의 약 ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}배나 되는 큰 규모였어요`
-      : ratio >= 0.8 ? "오늘도 그와 비슷한 규모였어요"
-        : "오늘은 그보다 작은 규모였어요";
-  return `${rank} 연기금은 보통 하루에 ${amount(averageAbs)} 안팎을 사거나 파는데, ${size}.`;
+    ratio >= 1.5 ? `오늘은 그 ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}배나 되는 큰 금액이었어요`
+      : ratio >= 0.8 ? "오늘 금액도 그 정도였어요"
+        : "오늘 금액은 그보다 작았어요";
+  return `${rank} 연기금은 보통 하루에 ${amount(averageAbs)} 안팎을 한쪽으로 사거나 파는데, ${size}.`;
 }
 
 /** Summarizes the bar chart: how many recent days were net buys and the running total. */
@@ -68,14 +77,15 @@ export function copula(word: string, past = false) {
 export function marketSentence(pulse: MarketPulse) {
   const { today, stance } = pulse;
   if (today.kospi_change === null || stance === null) return "오늘은 코스피 지수 자료가 없어서 시장과 비교하지 못했어요.";
-  const move = `코스피가 ${formatPercent(Math.abs(today.kospi_change), 2, false)} ${today.kospi_change >= 0 ? "올랐" : "내렸"}`;
+  if (Math.abs(today.kospi_change) < 0.05) return "오늘 코스피는 거의 움직이지 않았어요.";
+  const big = Math.abs(today.kospi_change) >= 2 ? "크게 " : "";
+  const move = `코스피가 ${formatPercent(Math.abs(today.kospi_change), 2, false)} ${big}${today.kospi_change > 0 ? "올랐" : "내렸"}`;
   const bought = today.net_amount > 0;
-  if (today.kospi_change === 0) return "오늘 코스피는 거의 움직이지 않았어요.";
-  if (stance === "flat") return `${move}어요. 연기금은 사고판 금액이 거의 같았어요.`;
+  if (stance === "flat" || isQuiet(pulse)) return `${move}지만, 연기금은 전체로 보면 거의 사지도 팔지도 않았어요.`;
   if (stance === "against") {
     return bought
-      ? `${move}는데, 연기금은 오히려 샀어요. 값이 내려간 날 사들이는, 시장과 반대 방향의 움직임이에요.`
-      : `${move}는데, 연기금은 오히려 팔았어요. 값이 오른 날 일부를 정리하는, 시장과 반대 방향의 움직임이에요.`;
+      ? `${move}는데 연기금은 오히려 샀어요. 시장이 내릴 때 사들이는, 흐름과 반대로 움직인 날이에요.`
+      : `${move}는데 연기금은 오히려 팔았어요. 시장이 오를 때 덜어내는, 흐름과 반대로 움직인 날이에요.`;
   }
   return `${move}고, 연기금도 같은 방향으로 ${bought ? "샀어요" : "팔았어요"}.`;
 }
@@ -98,10 +108,60 @@ export function weekSentence(pulse: MarketPulse) {
   const days = pulse.windowDays.length;
   const net = pulse.windowNet;
   const total = net === 0 ? "사고판 금액이 거의 같아요" : `합치면 ${amount(net)}어치를 더 ${net > 0 ? "샀어요" : "팔았어요"}`;
-  const against = pulse.windowAgainstDays
-    ? ` 그중 ${pulse.windowAgainstDays}일은 시장이 움직인 방향과 반대로 거래했어요.`
-    : "";
-  return `최근 ${days}거래일을 ${total}.${against}`;
+  const against = pulse.windowAgainstDays;
+  const tendency =
+    days < 3 ? ""
+      : against >= Math.ceil(days * 0.8) ? ` 그중 ${against}일을 시장과 반대로 거래해서, 요즘은 시장이 내리면 사고 오르면 파는 모습이 뚜렷해요.`
+        : against === 0 ? " 매일 시장이 움직인 방향을 그대로 따라갔어요."
+          : ` 그중 ${against}일은 시장이 움직인 방향과 반대로 거래했어요.`;
+  return `최근 ${days}거래일을 ${total}.${tendency}`;
+}
+
+/** Compares the latest window with the one before it, so a change of pace or direction stands out. */
+export function momentumSentence(daily: { net_amount: number }[], windowDays: number) {
+  if (daily.length < windowDays * 2) return null;
+  const current = daily.slice(-windowDays).reduce((sum, day) => sum + day.net_amount, 0);
+  const previous = daily.slice(-windowDays * 2, -windowDays).reduce((sum, day) => sum + day.net_amount, 0);
+  const label = (value: number) => `${amount(value)} ${value > 0 ? "순매수" : "순매도"}`;
+  if (previous === 0 || current === 0) return null;
+  if (Math.sign(previous) !== Math.sign(current)) {
+    if (Math.abs(current) < Math.abs(previous) * 0.3) {
+      return `${previous > 0 ? "사던" : "팔던"} 흐름이 꺾였어요. 직전 ${windowDays}거래일은 ${label(previous)}였는데, 최근 ${windowDays}거래일은 ${label(current)}로 방향은 바뀌었지만 아직 규모는 작아요.`;
+    }
+    return `흐름이 바뀌었어요. 직전 ${windowDays}거래일은 ${label(previous)}였는데, 최근 ${windowDays}거래일은 ${label(current)}로 ${current > 0 ? "사는" : "파는"} 쪽으로 돌아섰어요.`;
+  }
+  const ratio = Math.abs(current) / Math.abs(previous);
+  const verb = current > 0 ? "사는" : "파는";
+  const before = `직전 ${windowDays}거래일(${label(previous)})`;
+  if (ratio >= 1.5) return `${verb} 힘은 더 세졌어요. ${before}보다 ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}배 많아요.`;
+  if (ratio >= 1.2) return `${verb} 힘이 ${before}보다 조금 더 세졌어요.`;
+  if (ratio > 0.7) return `${before}과 비슷한 속도로 ${verb} 흐름이 이어지고 있어요.`;
+  if (ratio > 0.5) return `방향은 같지만 ${verb} 힘은 ${before}보다 조금 약해졌어요.`;
+  return `방향은 같지만 ${verb} 힘은 약해졌어요. ${before}의 절반에도 못 미쳐요.`;
+}
+
+/** How the funds behaved on the market's big days: buying sharp drops, selling sharp rallies. */
+export function bigMoveSentence(daily: { net_amount: number; kospi_change: number | null }[], threshold = 2) {
+  const drops = daily.filter((day) => day.kospi_change !== null && day.kospi_change <= -threshold);
+  const rallies = daily.filter((day) => day.kospi_change !== null && day.kospi_change >= threshold);
+  if (drops.length + rallies.length < 3) return null;
+  const boughtDrops = drops.filter((day) => day.net_amount > 0).length;
+  const soldRallies = rallies.filter((day) => day.net_amount < 0).length;
+  const parts = [
+    drops.length
+      ? `코스피가 ${threshold}% 넘게 떨어진 ${drops.length}일 중 ${boughtDrops ? `${boughtDrops}일은 순매수했고` : "순매수한 날은 없었고"}`
+      : "",
+    rallies.length
+      ? `${threshold}% 넘게 오른 ${rallies.length}일 중 ${soldRallies ? `${soldRallies}일은 순매도했어요` : "순매도한 날은 없었어요"}`
+      : "",
+  ].filter(Boolean);
+  const text = `최근 ${daily.length}거래일 동안 ${parts.join(", ").replace(/했고$/, "했어요").replace(/없었고$/, "없었어요")}.`;
+  const share = (boughtDrops + soldRallies) / (drops.length + rallies.length);
+  const reading =
+    share >= 0.65 ? " 시장이 크게 흔들릴 때 반대로 움직여 충격을 받아 주는, 전형적인 연기금의 모습이에요."
+      : share <= 0.35 ? " 큰 장에서는 오히려 시장 방향을 따라간 편이에요."
+        : " 큰 장에서 한쪽으로 치우치지 않고 섞어서 대응했어요.";
+  return text + reading;
 }
 
 export function timesLabel(multiple: number) {
@@ -118,6 +178,7 @@ export interface TodayReport {
   streakSell: OverviewStock[];
   sectorsIn: SectorRow[];
   sectorsOut: SectorRow[];
+  sectorShift: ReturnType<typeof sectorShifts>;
 }
 
 export function todayReport(stocks: OverviewStock[], limit = 3): TodayReport {
@@ -134,6 +195,7 @@ export function todayReport(stocks: OverviewStock[], limit = 3): TodayReport {
     streakSell: streaks.sell,
     sectorsIn: sectors.filter((row) => row.current > 0).slice(0, limit),
     sectorsOut: sectors.filter((row) => row.current < 0).reverse().slice(0, limit),
+    sectorShift: sectorShifts(sectors),
   };
 }
 
@@ -201,4 +263,54 @@ export function againstPrice(stocks: OverviewStock[], limit = 3) {
 export function reasonSentence(reasons: string[]) {
   const text = reasons.join(", ");
   return /요$/.test(text) ? `${text}.` : `${text.replace(/고$/, "어요")}.`;
+}
+
+/** The biggest buy and sell of the day, for days when the total nets out but stocks were swapped. */
+export function rotation(stocks: OverviewStock[]) {
+  const byAmount = [...stocks].sort((a, b) => b.today_amount - a.today_amount);
+  const topBuy = byAmount[0]?.today_amount > 0 ? byAmount[0] : null;
+  const last = byAmount[byAmount.length - 1];
+  const topSell = last?.today_amount < 0 ? last : null;
+  const gross = stocks.reduce((sum, stock) => sum + Math.abs(stock.today_amount), 0);
+  return { topBuy, topSell, gross };
+}
+
+export type FlowPricePattern = "accumulate" | "chase" | "takeProfit" | "cut";
+
+/**
+ * Window flow read against the window's price move. Ranked by the share of trading value, so a
+ * flow that dominated a smaller stock is not drowned out by large caps.
+ */
+export function flowPricePatterns(stocks: OverviewStock[], limit = 2) {
+  const weight = (stock: OverviewStock) => Math.abs(stock.window_turnover_pct ?? 0);
+  const pick = (test: (stock: OverviewStock & { window_amount: number; window_price_change: number }) => boolean) =>
+    stocks
+      .filter((stock): stock is OverviewStock & { window_amount: number; window_price_change: number } =>
+        stock.window_amount !== null && stock.window_price_change !== null && weight(stock) >= 1)
+      .filter(test)
+      .sort((a, b) => weight(b) - weight(a))
+      .slice(0, limit);
+  return {
+    accumulate: pick((s) => s.window_amount > 0 && s.window_price_change <= -3),
+    chase: pick((s) => s.window_amount > 0 && s.window_price_change >= 5),
+    takeProfit: pick((s) => s.window_amount < 0 && s.window_price_change >= 5),
+    cut: pick((s) => s.window_amount < 0 && s.window_price_change <= -3),
+  } satisfies Record<FlowPricePattern, OverviewStock[]>;
+}
+
+/** Stocks where the funds' net flow was a large share of everything traded in the window. */
+export function heavyPresence(stocks: OverviewStock[], minPct = 10, limit = 3) {
+  return stocks
+    .filter((stock) => stock.window_turnover_pct !== null && Math.abs(stock.window_turnover_pct) >= minPct)
+    .sort((a, b) => Math.abs(b.window_turnover_pct!) - Math.abs(a.window_turnover_pct!))
+    .slice(0, limit);
+}
+
+/** The sector whose window total moved most versus the previous window, in each direction. */
+export function sectorShifts(rows: SectorRow[]) {
+  const sorted = [...rows].sort((a, b) => b.change - a.change);
+  return {
+    towardBuy: sorted[0]?.change > 0 ? sorted[0] : null,
+    towardSell: sorted[sorted.length - 1]?.change < 0 ? sorted[sorted.length - 1] : null,
+  };
 }

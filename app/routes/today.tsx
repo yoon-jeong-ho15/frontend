@@ -5,10 +5,16 @@ import type { Route } from "./+types/today";
 import { useOverview } from "~/hooks/useOverview";
 import { useWatchlist } from "~/hooks/useWatchlist";
 import { EmptyState, ErrorState, LoadingState, Panel } from "~/components/dashboard/shared";
-import { formatCompactAmount, formatDateWithWeekday } from "~/lib/format";
+import { formatCompactAmount, formatDateWithWeekday, getTodayDate } from "~/lib/format";
 import { marketPulse, type SectorRow, type UnusualStock } from "~/lib/overview";
 import {
   againstPrice,
+  bigMoveSentence,
+  flowPricePatterns,
+  heavyPresence,
+  isQuiet,
+  momentumSentence,
+  rotation,
   breadthSentence,
   concentration,
   copula,
@@ -22,6 +28,7 @@ import {
   timesLabel,
   todayReport,
   weekSentence,
+  type FlowPricePattern,
   type JosaPair,
   type SignalStock,
   type TodayReport,
@@ -99,14 +106,26 @@ export default function Today() {
   const focus = concentration(data.stocks, today.net_amount);
   const signals = overlappingSignals(data.stocks, WINDOW);
   const divergence = againstPrice(data.stocks);
+  const patterns = flowPricePatterns(data.stocks);
+  const presence = heavyPresence(data.stocks);
+  const quiet = isQuiet(pulse);
+  const swap = rotation(data.stocks);
+  const direction = today.net_amount < 0 ? "sell" : "buy";
+  // Before today's close is collected (evenings, weekends) the latest data is an earlier session.
+  const isLatestToday = today.date === getTodayDate();
+  const dayWord = isLatestToday ? "오늘" : `${Number(today.date.slice(4, 6))}월 ${Number(today.date.slice(6))}일`;
+  const momentum = momentumSentence(data.daily, WINDOW);
+  const bigMoves = bigMoveSentence(data.daily.slice(-60));
 
   return (
     <main className="dashboard-page today-page">
       <header className="today-hero">
         <div className="today-hero-main">
-        <span className="today-date">{formatDateWithWeekday(today.date)} 장 마감 기준</span>
+        <span className="today-date">
+          {formatDateWithWeekday(today.date)} 장 마감 기준{!isLatestToday && " · 가장 최근 거래일"}
+        </span>
         <h1>
-          오늘 연기금은 주식을{" "}
+          {dayWord} 연기금은 주식을{" "}
           {title.amount ? (
             <>
               <span className={today.net_amount > 0 ? "positive" : "negative"}>{title.amount}</span>
@@ -117,7 +136,7 @@ export default function Today() {
           )}
         </h1>
         <p>
-          국민연금 같은 큰손들이 오늘 코스피 대표 종목 {today.company_count}개를 어떻게 사고팔았는지, 주식을 잘 몰라도 읽을 수 있게
+          국민연금 같은 큰손들이 {isLatestToday ? "오늘" : "이날"} 코스피 대표 종목 {today.company_count}개를 어떻게 사고팔았는지, 주식을 잘 몰라도 읽을 수 있게
           풀어서 정리했어요. 그래프와 표로 더 자세히 보고 싶다면 아래 버튼을 눌러 대시보드로 넘어가세요.
         </p>
         <DetailButton />
@@ -126,10 +145,13 @@ export default function Today() {
             <h2 id="today-key-title">오늘의 핵심</h2>
             <KeyTakeaways
             marketLine={marketSentence(pulse)}
-            focus={focus}
+            focus={quiet ? null : focus}
+            swap={quiet ? swap : null}
             net={today.net_amount}
-            signals={signals.buy}
+            direction={direction}
+            signals={signals[direction]}
             divergence={divergence}
+            momentum={momentum}
           />
           </section>
       </header>
@@ -159,20 +181,21 @@ export default function Today() {
         </ReportSection>
 
         <ReportSection title="요즘 흐름은 어떤가요">
-          <p>{weekSentence(pulse)} 거래일은 주식시장이 열린 날로, 주말과 공휴일은 빼고 세요.</p>
-          {history && <p>{history}</p>}
+          <p>{weekSentence(pulse)} {momentum}</p>
+          {history && <p>{history} {bigMoves}</p>}
         </ReportSection>
 
         <ReportSection title="여러 신호가 겹친 종목">
           <SignalStory signals={signals} />
         </ReportSection>
 
-        <ReportSection title="주가와 반대로 움직인 돈">
-          <DivergenceStory rows={divergence} />
+        <ReportSection title="돈과 주가는 어떻게 움직였나요">
+          <DivergenceStory rows={divergence} patterns={patterns} />
         </ReportSection>
 
         <ReportSection title="평소와 다르게 움직인 종목">
           <UnusualStory rows={report.unusual} />
+          <PresenceStory rows={presence} />
         </ReportSection>
 
         <ReportSection title="방향을 바꾸거나 꾸준히 이어간 종목">
@@ -186,7 +209,7 @@ export default function Today() {
 
         {watched.length > 0 && (
           <ReportSection title="내 관심 종목은요">
-            <WatchlistStory rows={watched} />
+            <WatchlistStory rows={watched} signals={signals} />
           </ReportSection>
         )}
 
@@ -312,6 +335,12 @@ function StreakList({ rows }: { rows: OverviewStock[] }) {
   );
 }
 
+function streakReading(days: number) {
+  if (days >= 20) return " 한 달 가까이 이어진 흐름이라, 일시적인 매매보다 비중을 꾸준히 바꾸는 중으로 보는 게 자연스러워요.";
+  if (days >= 10) return " 2주 넘게 이어진 흐름이에요.";
+  return "";
+}
+
 function StreakStory({ report }: { report: TodayReport }) {
   const { streakBuy: buy, streakSell: sell } = report;
   if (!buy.length && !sell.length) return <p>며칠째 한 방향으로만 거래한 종목은 눈에 띄지 않았어요.</p>;
@@ -321,12 +350,14 @@ function StreakStory({ report }: { report: TodayReport }) {
       {buy.length > 0 && (
         <>
           {" "}<Name stock={buy[0]} josa="은는" /> {buy[0].streak_days}거래일째 사고 있고, 그동안 {won(buy[0].streak_amount)}어치를 샀어요.
+          {streakReading(buy[0].streak_days)}
           {buy.length > 1 && <> <StreakList rows={buy.slice(1)} />도 꾸준히 사는 중이에요.</>}
         </>
       )}
       {sell.length > 0 && (
         <>
           {" "}반대로 <Name stock={sell[0]} josa="은는" /> {-sell[0].streak_days}거래일째 팔고 있고, 그동안 {won(sell[0].streak_amount)}어치를 팔았어요.
+          {streakReading(-sell[0].streak_days)}
           {sell.length > 1 && <> <StreakList rows={sell.slice(1)} />도 계속 파는 중이에요.</>}
         </>
       )}
@@ -339,9 +370,22 @@ function sectorChange(row: SectorRow) {
   return `직전 ${WINDOW}거래일보다 ${won(row.change)} 더 ${row.change > 0 ? "사는" : "파는"} 쪽으로 움직였어요`;
 }
 
+/** Describes a sector's change versus the previous window, keeping its current direction in view. */
+function shiftText(row: SectorRow) {
+  const delta = won(row.change);
+  if (row.previous <= 0 && row.current > 0) return `직전 ${WINDOW}거래일엔 팔다가 이번엔 ${won(row.current)} 순매수로 돌아섰어요.`;
+  if (row.previous >= 0 && row.current < 0) return `직전 ${WINDOW}거래일엔 사다가 이번엔 ${won(row.current)} 순매도로 돌아섰어요.`;
+  if (row.current > 0) {
+    return row.change > 0 ? `직전보다 ${delta} 더 많이 샀어요.` : `여전히 사는 쪽이지만, 직전 ${WINDOW}거래일보다 ${delta} 덜 샀어요.`;
+  }
+  return row.change < 0 ? `직전보다 ${delta} 더 많이 팔았어요.` : `여전히 파는 쪽이지만, 직전 ${WINDOW}거래일보다 ${delta} 덜 팔았어요.`;
+}
+
 function SectorStory({ report }: { report: TodayReport }) {
-  const { sectorsIn: inflow, sectorsOut: outflow } = report;
+  const { sectorsIn: inflow, sectorsOut: outflow, sectorShift: shift } = report;
   const names = (rows: SectorRow[]) => rows.map((row) => row.sector_name).join(", ");
+  const showBuyShift = shift.towardBuy && shift.towardBuy.sector_name !== inflow[0]?.sector_name;
+  const showSellShift = shift.towardSell && shift.towardSell.sector_name !== outflow[0]?.sector_name;
   return (
     <>
       <p>
@@ -369,62 +413,92 @@ function SectorStory({ report }: { report: TodayReport }) {
           <>순매도한 업종은 없었어요.</>
         )}
       </p>
+      {(showBuyShift || showSellShift) && (
+        <p>
+          금액 순위와 별개로, 직전 {WINDOW}거래일보다 분위기가 가장 많이 바뀐 업종도 볼 만해요.
+          {showBuyShift && shift.towardBuy && <> <strong>{shift.towardBuy.sector_name}</strong>{particle(shift.towardBuy.sector_name, "은는")} {shiftText(shift.towardBuy)}</>}
+          {showSellShift && shift.towardSell && <> <strong>{shift.towardSell.sector_name}</strong>{particle(shift.towardSell.sector_name, "은는")} {shiftText(shift.towardSell)}</>}
+        </p>
+      )}
     </>
   );
 }
 
-function WatchlistStory({ rows }: { rows: OverviewStock[] }) {
+function WatchlistStory({ rows, signals }: { rows: OverviewStock[]; signals: ReturnType<typeof overlappingSignals> }) {
+  const flagged = new Set([...signals.buy, ...signals.sell].map((signal) => signal.stock.company_id));
+  const notes = (stock: OverviewStock) => {
+    const extra: string[] = [];
+    if (flagged.has(stock.company_id)) extra.push("여러 신호가 겹친 종목에도 들었어요");
+    if (stock.today_amount < 0 && (stock.today_price_change ?? 0) > 0) extra.push(`주가가 ${percent(stock.today_price_change ?? 0)} 오른 날 판 거예요`);
+    if (stock.today_amount > 0 && (stock.today_price_change ?? 0) < 0) extra.push(`주가가 ${percent(stock.today_price_change ?? 0)} 내린 날 산 거예요`);
+    if (stock.history_days >= 40 && stock.larger_than_pct >= 90 && stock.today_amount !== 0) extra.push("이 종목으로서는 평소보다 꽤 큰 금액이에요");
+    return extra.length ? ` ${extra.join(", ")}.` : "";
+  };
   return (
     <p>
-      별표로 담아 둔 관심 종목 {rows.length}개를 오늘 기준으로 살펴봤어요.
+      별표로 담아 둔 관심 종목 {rows.length}개를 같은 기준으로 살펴봤어요.
       {rows.map((stock) => (
         <span key={stock.company_id}>
           {" "}<Name stock={stock} josa="은는" />{" "}
           {stock.today_amount === 0
-            ? "오늘 연기금 거래가 없었어요."
+            ? "이날 연기금 거래가 없었어요."
             : Math.abs(stock.streak_days) >= 2
-              ? `오늘 ${won(stock.today_amount)}어치를 ${stock.today_amount > 0 ? "사서" : "팔아서"} ${Math.abs(stock.streak_days)}거래일째 ${stock.streak_days > 0 ? "사는" : "파는"} 중이에요.`
-              : `오늘 ${won(stock.today_amount)}어치를 ${stock.today_amount > 0 ? "샀어요" : "팔았어요"}.`}
+              ? `${won(stock.today_amount)}어치를 ${stock.today_amount > 0 ? "사서" : "팔아서"} ${Math.abs(stock.streak_days)}거래일째 ${stock.streak_days > 0 ? "사는" : "파는"} 중이에요.`
+              : `${won(stock.today_amount)}어치를 ${stock.today_amount > 0 ? "샀어요" : "팔았어요"}.`}
+          {notes(stock)}
         </span>
       ))}
     </p>
   );
 }
 
-function KeyTakeaways({ marketLine, focus, net, signals, divergence }: {
+function KeyTakeaways({ marketLine, focus, swap, net, direction, signals, divergence, momentum }: {
   marketLine: string;
   focus: ReturnType<typeof concentration>;
+  swap: ReturnType<typeof rotation> | null;
   net: number;
+  direction: "buy" | "sell";
   signals: SignalStock[];
   divergence: ReturnType<typeof againstPrice>;
+  momentum: string | null;
 }) {
   const verb = net > 0 ? "순매수" : "순매도";
   const trimmed = divergence.soldRising[0];
   const dip = divergence.boughtFalling[0];
+  const word = direction === "buy" ? "산다" : "판다";
   return (
     <>
       <p>
         {marketLine}{" "}
-        {focus && focus.share > 100 ? (
+        {swap ? (
+          swap.topBuy && swap.topSell ? (
+            <>
+              하지만 안을 들여다보면 <Name stock={swap.topBuy} josa="을를" /> {won(swap.topBuy.today_amount)}어치 사고{" "}
+              <Name stock={swap.topSell} josa="을를" /> {won(swap.topSell.today_amount)}어치 팔았어요. 전체 금액이 아니라 종목을 바꿔 담은
+              날에 가까워요.
+            </>
+          ) : null
+        ) : focus && focus.share > 100 ? (
           <>
             특히 <Name stock={focus.stock} /> 한 종목에서만 {won(focus.stock.today_amount)}어치를 {net > 0 ? "사서" : "팔아서"} 하루 전체 {verb}보다
             많았어요. 나머지 종목들은 합쳐 보면 반대로 움직였다는 뜻이라, 오늘은 시장 전체보다 이 종목 하나의 이야기에 가까워요.
           </>
         ) : focus && focus.share >= 30 ? (
           <>
-            그런데 오늘 {verb}의 {Math.round(focus.share)}%가 <Name stock={focus.stock} /> 한 종목({won(focus.stock.today_amount)})에서 나왔어요.
+            그런데 {verb}의 {Math.round(focus.share)}%가 <Name stock={focus.stock} /> 한 종목({won(focus.stock.today_amount)})에서 나왔어요.
             금액이 한 종목에 크게 쏠린 날이라, 전체 숫자만 보고 시장 전체를 {net > 0 ? "샀다" : "팔았다"}고 보기는 어려워요.
           </>
         ) : focus ? (
           <>가장 많이 {net > 0 ? "산" : "판"} <Name stock={focus.stock} />도 전체의 {Math.round(focus.share)}% 정도라, 여러 종목에 고르게 나눠 거래한 날이에요.</>
         ) : null}
+        {momentum && <> {momentum}</>}
       </p>
       {(signals.length > 0 || trimmed || dip) && (
         <p>
           {signals.length > 0 && (
             <>
-              눈여겨볼 종목은 <NameList stocks={signals.map((signal) => signal.stock)} />{copula(signals[signals.length - 1].stock.name)}. 오늘 크게 샀거나,
-              방향을 바꿨거나, 며칠째 이어 사는 등 &lsquo;산다&rsquo;는 신호가 여러 개 겹쳤어요.
+              눈여겨볼 종목은 <NameList stocks={signals.map((signal) => signal.stock)} />{copula(signals[signals.length - 1].stock.name)}. 크게 거래했거나,
+              방향을 바꿨거나, 며칠째 이어 가는 등 &lsquo;{word}&rsquo;는 신호가 여러 개 겹쳤어요.
             </>
           )}
           {dip && (
@@ -434,8 +508,8 @@ function KeyTakeaways({ marketLine, focus, net, signals, divergence }: {
           )}
           {trimmed && (
             <>
-              {" "}반대로 주가가 오른 <Name stock={trimmed} />{particle(trimmed.name, "은는")} {won(trimmed.today_amount)}어치를 팔았는데, 주가가 오른 날 비중을
-              덜어낸 것일 수 있어요.
+              {" "}반대로 주가가 오른 <Name stock={trimmed} />{particle(trimmed.name, "은는")} {won(trimmed.today_amount)}어치를 팔았는데, 주가가 오른 날
+              비중을 덜어낸 것일 수 있어요.
             </>
           )}
         </p>
@@ -489,14 +563,40 @@ function PriceList({ rows }: { rows: OverviewStock[] }) {
   );
 }
 
-function DivergenceStory({ rows }: { rows: ReturnType<typeof againstPrice> }) {
+const PATTERN_TEXT: Record<FlowPricePattern, { label: string; reading: string }> = {
+  accumulate: { label: "주가가 내리는 동안 사 모은 종목", reading: "값이 내려간 지금을 기회로 보고 모아 가는 모습이에요" },
+  chase: { label: "주가가 오르는 동안 따라 산 종목", reading: "오르는 흐름에 올라타며 비중을 늘리는 모습이에요" },
+  takeProfit: { label: "주가가 오르는 동안 판 종목", reading: "오른 만큼 이익을 챙기거나 비중을 맞추는 모습이에요" },
+  cut: { label: "주가가 내리는 동안 판 종목", reading: "약해진 종목의 비중을 줄이는 모습이에요" },
+};
+
+function PatternLine({ pattern, rows }: { pattern: FlowPricePattern; rows: OverviewStock[] }) {
+  if (!rows.length) return null;
+  const text = PATTERN_TEXT[pattern];
+  return (
+    <>
+      {" "}<strong>{text.label}</strong>{particle(text.label, "은는")}{" "}
+      {rows.map((stock, index) => (
+        <span key={stock.company_id}>
+          {index > 0 && ", "}
+          <Name stock={stock} />(주가 {(stock.window_price_change ?? 0) > 0 ? "+" : "−"}{percent(stock.window_price_change ?? 0)},{" "}
+          {won(stock.window_amount ?? 0)} {(stock.window_amount ?? 0) > 0 ? "순매수" : "순매도"})
+        </span>
+      ))}
+      {copula(rows[rows.length - 1].name)}. {text.reading}.
+    </>
+  );
+}
+
+function DivergenceStory({ rows, patterns }: { rows: ReturnType<typeof againstPrice>; patterns: ReturnType<typeof flowPricePatterns> }) {
+  const anyPattern = Object.values(patterns).some((list) => list.length > 0);
   return (
     <>
       <p>
         {rows.boughtFalling.length ? (
           <>주가가 내린 날인데도 연기금이 많이 산 종목은 <PriceList rows={rows.boughtFalling} />{copula(rows.boughtFalling[rows.boughtFalling.length - 1].name)}.</>
         ) : (
-          <>오늘은 주가가 내린 종목을 크게 사들인 경우가 없었어요.</>
+          <>이날은 주가가 내린 종목을 크게 사들인 경우가 없었어요.</>
         )}{" "}
         {rows.soldRising.length ? (
           <>반대로 주가가 오른 날 많이 판 종목은 <PriceList rows={rows.soldRising} />{copula(rows.soldRising[rows.soldRising.length - 1].name)}.</>
@@ -504,11 +604,38 @@ function DivergenceStory({ rows }: { rows: ReturnType<typeof againstPrice> }) {
           <>주가가 오른 종목을 크게 판 경우도 없었어요.</>
         )}
       </p>
+      {anyPattern && (
+        <p>
+          하루보다 조금 길게, 최근 {WINDOW}거래일의 주가 흐름과 함께 보면 연기금의 태도가 더 잘 보여요. 거래된 금액 중 연기금 몫이 큰
+          종목부터 골랐어요.
+          <PatternLine pattern="accumulate" rows={patterns.accumulate} />
+          <PatternLine pattern="chase" rows={patterns.chase} />
+          <PatternLine pattern="takeProfit" rows={patterns.takeProfit} />
+          <PatternLine pattern="cut" rows={patterns.cut} />
+        </p>
+      )}
       <p>
         연기금은 주식, 채권 같은 자산의 비중을 미리 정해 두고, 많이 오른 것은 덜어내고 내린 것은 채워서 그 비중을 맞추는 경우가 많아요.
-        이걸 <strong>리밸런싱</strong>이라고 해요. 그래서 오를 때 파는 것이 꼭 그 회사를 나쁘게 본다는 뜻은 아니에요. 다만 주가가
+        이걸 <strong>리밸런싱</strong>이라고 해요. 그래서 오를 때 파는 것이 꼭 그 회사를 나쁘게 본다는 뜻은 아니에요. 반대로 주가가
         내리는데도 며칠째 꾸준히 사는 종목이라면, 가격이 내려간 지금을 사 모을 기회로 보고 있다고 해석할 수 있어요.
       </p>
     </>
+  );
+}
+
+function PresenceStory({ rows }: { rows: OverviewStock[] }) {
+  if (!rows.length) return null;
+  return (
+    <p>
+      금액은 크지 않아도 연기금의 존재감이 큰 종목도 있어요. 최근 {WINDOW}거래일 동안 그 종목이 거래된 전체 금액 가운데 연기금의
+      순매수·순매도가 차지한 비중을 보면,{" "}
+      {rows.map((stock, index) => (
+        <span key={stock.company_id}>
+          {index > 0 && ", "}
+          <Name stock={stock} />({percent(stock.window_turnover_pct ?? 0)}, {(stock.window_turnover_pct ?? 0) > 0 ? "순매수" : "순매도"})
+        </span>
+      ))}
+      {particle(rows[rows.length - 1].name, "이가")} 특히 높아요. 이 종목들에서는 연기금이 사고파는 쪽의 무게가 그만큼 크다는 뜻이에요. 다만 이 비중이 높다고 해서 연기금이 주가를 움직였다고 단정할 수는 없어요.
+    </p>
   );
 }
