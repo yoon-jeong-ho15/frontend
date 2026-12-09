@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
-  BellRing,
+  UserRound,
   BarChart3,
   CalendarDays,
   ChevronRight,
@@ -84,8 +84,8 @@ export default function Header() {
           <span>관심 종목</span>
         </Link>
         <NavLink to="/account" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
-          <BellRing size={18} />
-          <span>계정과 알림</span>
+          <UserRound size={18} />
+          <span>내 계정</span>
         </NavLink>
         <div className="sidebar-bottom">
           <div className="guide-card">
@@ -126,8 +126,8 @@ export default function Header() {
           <ChevronRight size={13} className="breadcrumb-workspace" />
           <strong>
             {current?.name ||
-              (pathname.startsWith("/account") || pathname.startsWith("/alerts")
-                ? "계정과 알림"
+              (pathname.startsWith("/account")
+                ? "내 계정"
                 : "페이지 안내")}
           </strong>
           {current && pathname.split("/").filter(Boolean).length > 1 && (

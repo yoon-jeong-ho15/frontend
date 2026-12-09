@@ -14,13 +14,12 @@ React Router, React, TypeScript, Supabase를 사용하는 거래 동향 대시�
 
 화면의 금액은 DB의 백만원 단위를 억원·조원으로 환산해 표시합니다. CSV에는 원본 백만원 단위를 유지합니다.
 
-## 로그인과 관심 종목 이메일
+## Google 로그인과 관심 종목
 
-- **로그인:** 상단 로그인 버튼에서 Google 계정(Supabase Auth)으로만 로그인합니다. 알림 메일은 Google 계정 이메일로 갑니다. 로그인 후 원래 보던 페이지로 돌아옵니다. 세션은 브라우저에만 있으므로 서버 렌더링 페이지와 캐시에는 영향이 없습니다.
-- **계정 페이지(`/account`):** 매일 관심 종목 요약 이메일 켜기·끄기, 관심 종목 수, 로그아웃. 첫 로그인 때 알림이 켜진 상태로 `alert_settings` 행을 만듭니다.
-- **수신 거부(`/alerts/unsubscribe?token=`):** 메일 하단 링크입니다. 메일 보안 스캐너가 링크를 열어도 해지되지 않도록 버튼을 눌러야 처리합니다.
-- **발송:** 상위 저장소의 18:30 수집 Lambda가 보냅니다(`aws/README.md`의 "관심 종목 데일리 이메일").
-- **Supabase 설정(대시보드에서 한 번):** Authentication → URL Configuration의 Site URL을 `https://nps.yoonjeongho.com`, Redirect URLs에 `https://nps.yoonjeongho.com/**`와 `http://localhost:5173/**`를 추가합니다. Google 제공자를 켜고 Google Cloud OAuth 클라이언트 ID·secret을 넣습니다(승인된 리디렉션 URI는 `https://qfitpimxfsgelkebpyot.supabase.co/auth/v1/callback`). Authentication → Providers에서 Email 제공자는 꺼서 API로도 이메일 가입·로그인을 할 수 없게 합니다(Custom SMTP는 필요 없습니다).
+- **로그인:** 상단 로그인 버튼에서 Google 계정(Supabase Auth)으로만 로그인합니다. 로그인 후 원래 보던 페이지로 돌아옵니다. 세션은 브라우저에만 있으므로 서버 렌더링 페이지와 캐시에는 영향이 없습니다.
+- **관심 종목:** 로그인하면 상위 저장소 `supabase/migrations/20261209090000_watchlist_items.sql`의 `watchlist_items`(본인 행만 RLS)에 저장됩니다. 처음 로그인할 때 이 브라우저의 목록을 계정에 한 번 합치고, 이후 변경은 계정에 저장하면서 브라우저에도 복사해 로그아웃 후에도 보입니다.
+- **내 계정(`/account`):** 관심 종목 수와 로그아웃.
+- **Supabase 설정(대시보드에서 한 번):** Authentication → URL Configuration의 Site URL을 `https://nps.yoonjeongho.com`, Redirect URLs에 `https://nps.yoonjeongho.com/**`, `http://localhost:5173/**`, Vercel 미리보기 주소를 추가합니다. Google 제공자를 켜고 Google Cloud OAuth 클라이언트 ID·secret을 넣습니다(승인된 리디렉션 URI는 `https://qfitpimxfsgelkebpyot.supabase.co/auth/v1/callback`). Authentication → Providers에서 Email 제공자는 꺼서 API로도 이메일 가입·로그인을 할 수 없게 합니다.
 
 ## 종목 페이지
 

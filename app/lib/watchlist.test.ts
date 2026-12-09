@@ -4,7 +4,6 @@ vi.mock("~/lib/supabase", () => ({ supabase: {} }));
 vi.mock("~/lib/auth", () => ({ watchAuth: () => () => {} }));
 
 const { mergeWatchlist, toggleId } = await import("./watchlist");
-const { isUnsubscribeToken } = await import("./alerts");
 
 describe("watchlist merge", () => {
   it("keeps the account order and appends browser-only ids once", () => {
@@ -20,14 +19,5 @@ describe("watchlist merge", () => {
   it("toggles an id in or out", () => {
     expect(toggleId(["a"], "b")).toEqual(["a", "b"]);
     expect(toggleId(["a", "b"], "a")).toEqual(["b"]);
-  });
-});
-
-describe("unsubscribe token", () => {
-  it("accepts only a UUID", () => {
-    expect(isUnsubscribeToken("0937e8b3-b18c-4b0f-9fe6-b4fecf41d2c8")).toBe(true);
-    expect(isUnsubscribeToken(null)).toBe(false);
-    expect(isUnsubscribeToken("abc")).toBe(false);
-    expect(isUnsubscribeToken("0937e8b3-b18c-4b0f-9fe6-b4fecf41d2c8' or 1=1")).toBe(false);
   });
 });

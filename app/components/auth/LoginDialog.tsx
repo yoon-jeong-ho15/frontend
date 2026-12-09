@@ -50,7 +50,7 @@ export function LoginDialog({ onClose, reason }: { onClose: () => void; reason?:
           </button>
         </div>
         <p className="login-dialog-lead">
-          {reason ?? "로그인하면 관심 종목이 계정에 저장되고, 매일 장 마감 후 관심 종목의 연기금 수급을 Google 계정 이메일로 받아볼 수 있어요."}
+          {reason ?? "로그인하면 관심 종목이 계정에 저장돼 다른 기기와 브라우저에서도 그대로 볼 수 있어요."}
         </p>
         <button type="button" className="button button-secondary login-google" onClick={google} disabled={redirecting}>
           <GoogleMark /> {redirecting ? "Google로 이동하는 중..." : "Google 계정으로 계속하기"}

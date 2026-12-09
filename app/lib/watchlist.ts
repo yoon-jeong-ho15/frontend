@@ -98,10 +98,6 @@ async function loadAccount(userId: string) {
       ids = merged.ids;
       markMerged(userId);
     }
-    // First sign-in turns the daily email on; later changes come from the account page.
-    await supabase
-      .from("alert_settings")
-      .upsert({ email_enabled: true }, { onConflict: "user_id", ignoreDuplicates: true });
     if (current !== generation) return;
     writeLocal(ids);
     setState({ ids, syncing: false });

@@ -2365,39 +2365,6 @@ a.workspace-avatar:hover {
   color: #7860da;
   flex-shrink: 0;
 }
-.switch {
-  position: relative;
-  width: 42px;
-  height: 24px;
-  border-radius: 999px;
-  background: var(--border);
-  flex-shrink: 0;
-  transition: background 0.15s;
-}
-.switch span {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px #0003;
-  transition: transform 0.15s;
-}
-.switch[aria-checked="true"] {
-  background: #7860da;
-}
-.switch[aria-checked="true"] span {
-  transform: translateX(18px);
-}
-.switch:disabled {
-  opacity: 0.5;
-}
-.switch:focus-visible {
-  outline: 2px solid #7860da;
-  outline-offset: 2px;
-}
 @media (max-width: 760px) {
   .login-button span {
     display: none;

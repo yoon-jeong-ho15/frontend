@@ -11,7 +11,7 @@ export function AccountButton() {
   if (user) {
     const initial = (user.email ?? "N").slice(0, 1).toUpperCase();
     return (
-      <Link to="/account" className="workspace-avatar" title={`${user.email ?? "계정"} · 계정과 알림 설정`} aria-label="계정과 알림 설정">
+      <Link to="/account" className="workspace-avatar" title={`${user.email ?? "계정"} · 내 계정`} aria-label="내 계정">
         {initial}
       </Link>
     );
