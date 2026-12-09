@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { marketPulse } from "./overview";
-import { breadthSentence, headline, marketSentence, strengthSentence, todayReport, weekSentence } from "./today";
+import { againstPrice, breadthSentence, concentration, copula, headline, overlappingSignals, reasonSentence, historySentence, josa, marketSentence, strengthSentence, todayReport, weekSentence } from "./today";
 import type { OverviewDay, OverviewStock } from "~/types/overview";
 
 const day = (date: string, net_amount: number, kospi_change: number | null = 0.5, buy = 60, sell = 40): OverviewDay => ({
@@ -21,12 +21,15 @@ describe("today sentences", () => {
     expect(headline(0).amount).toBeNull();
   });
 
-  it("explains strength against the usual day", () => {
+  it("ranks the day and compares its size with the usual day", () => {
     const strong = marketPulse([...history, day("20261130", 1000)], 5)!;
-    expect(strengthSentence(strong)).toContain("손에 꼽을 만큼 많이 산");
+    expect(strengthSentence(strong)).toBe(
+      "최근 30거래일과 견주면 가장 많이 산 축에 드는 날이에요. 연기금은 보통 하루에 1.5억원 안팎을 사거나 파는데, 평소의 약 6.9배나 되는 큰 규모였어요.",
+    );
     const usual = marketPulse([...history, day("20261130", 150)], 5)!;
-    expect(strengthSentence(usual)).toContain("평소와 비슷한 수준");
-    expect(strengthSentence(marketPulse([day("20261130", 1)], 5)!)).toContain("기록이 충분하지 않아서");
+    expect(strengthSentence(usual)).toContain("특별히 많이 사거나 판 날은 아니었어요");
+    expect(strengthSentence(usual)).toContain("그와 비슷한 규모");
+    expect(strengthSentence(marketPulse([day("20261130", 1)], 5)!)).toBe("아직 쌓인 기록이 적어서 평소와 순위를 매겨 보기는 어려워요.");
   });
 
   it("describes trading against or with the market", () => {
@@ -58,5 +61,57 @@ describe("todayReport", () => {
     ]);
     expect(report.sectorsIn.map((row) => row.sector_name)).toEqual(["가"]);
     expect(report.sectorsOut.map((row) => row.sector_name)).toEqual(["다", "나"]);
+  });
+});
+
+describe("history and particles", () => {
+  it("summarizes the recent bars", () => {
+    expect(historySentence([day("1", 100), day("2", 300), day("3", -50)])).toBe(
+      "조금 더 길게, 최근 3거래일을 보면 2일은 사고 1일은 팔아서 사는 날이 더 많았어요. 모두 합치면 3.5억원어치를 더 샀어요.",
+    );
+    expect(historySentence([day("1", 1)])).toBeNull();
+  });
+  it("picks particles for Hangul, Latin and digit endings", () => {
+    expect(josa("삼성전자", "은는")).toBe("삼성전자는");
+    expect(josa("한화생명", "은는")).toBe("한화생명은");
+    expect(josa("LG", "이가")).toBe("LG가");
+    expect(josa("S-Oil", "이가")).toBe("S-Oil이");
+    expect(josa("NAVER", "을를")).toBe("NAVER를");
+    expect(josa("CJ", "과와")).toBe("CJ와");
+    expect(copula("금융", true)).toBe("이었");
+    expect(copula("한화")).toBe("예요");
+  });
+});
+
+describe("investment lenses", () => {
+  it("measures how concentrated today's flow was", () => {
+    const rows = [stock({ company_id: "a", today_amount: 600 }), stock({ company_id: "b", today_amount: 200 }), stock({ company_id: "c", today_amount: -300 })];
+    expect(concentration(rows, 500)).toMatchObject({ stock: { company_id: "a" }, share: 120 });
+    expect(concentration(rows, -300)!.share).toBe(100);
+    expect(concentration(rows, 0)).toBeNull();
+  });
+
+  it("keeps only stocks where two or more lenses agree", () => {
+    const { buy, sell } = overlappingSignals([
+      stock({ company_id: "flip+streak", window_amount: 300, previous_amount: -100, streak_days: 4, larger_than_pct: 10 }),
+      stock({ company_id: "all", today_amount: 500, larger_than_pct: 99, window_amount: 300, previous_amount: -100, streak_days: 3 }),
+      stock({ company_id: "one", streak_days: 5, previous_amount: 100 }),
+      stock({ company_id: "sell", today_amount: -500, larger_than_pct: 99, streak_days: -3, window_amount: -10, previous_amount: -5 }),
+    ], 5);
+    expect(buy.map((s) => s.stock.company_id)).toEqual(["all", "flip+streak"]);
+    expect(buy[0].reasons).toHaveLength(3);
+    expect(reasonSentence(buy[0].reasons)).toBe("오늘 평소의 10배 규모로 샀고, 직전 5거래일과 달리 사는 쪽으로 돌아섰고, 3거래일째 사고 있어요.");
+    expect(sell.map((s) => s.stock.company_id)).toEqual(["sell"]);
+    expect(reasonSentence(["직전 5거래일과 달리 파는 쪽으로 돌아섰고"])).toBe("직전 5거래일과 달리 파는 쪽으로 돌아섰어요.");
+  });
+
+  it("finds flows against the stock's own price", () => {
+    const rows = againstPrice([
+      stock({ company_id: "dip", today_amount: 400, today_price_change: -2 }),
+      stock({ company_id: "trim", today_amount: -900, today_price_change: 3 }),
+      stock({ company_id: "with", today_amount: 900, today_price_change: 3 }),
+    ]);
+    expect(rows.boughtFalling.map((s) => s.company_id)).toEqual(["dip"]);
+    expect(rows.soldRising.map((s) => s.company_id)).toEqual(["trim"]);
   });
 });

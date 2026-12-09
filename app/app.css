@@ -1561,7 +1561,7 @@
     gap: 5px;
     color: var(--muted-foreground);
     font-size: 9px;
-    width: 20%;
+    width: 25%;
   }
   .mobile-nav a.active {
     color: var(--primary);
@@ -2375,7 +2375,7 @@ a.workspace-avatar:hover {
 }
 
 /* 오늘: plain-language daily report */
-.today-page { max-width: 820px; gap: 20px; padding-bottom: 8px; }
+.today-page { max-width: 760px; gap: 20px; padding-bottom: 8px; }
 .today-hero {
   display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
   padding: 28px 30px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -2385,34 +2385,24 @@ a.workspace-avatar:hover {
 .today-hero h1 .positive, .today-hero h1 .negative { font-variant-numeric: tabular-nums; }
 .today-hero p { font-size: 14px; line-height: 1.8; color: var(--muted-foreground); word-break: keep-all; }
 .today-hero .button, .today-closing .button { font-size: 13px; padding: 10px 16px; }
-.today-glossary { padding: 20px 24px; background: var(--accent); border-radius: 14px; }
-.today-glossary h2 { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; color: var(--primary); margin-bottom: 12px; }
-.today-glossary dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.today-glossary dt { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
-.today-glossary dd { margin: 0; font-size: 13px; line-height: 1.7; word-break: keep-all; }
-.today-report { list-style: none; counter-reset: today; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.today-item {
-  counter-increment: today; position: relative; display: flex; flex-direction: column; gap: 9px;
-  padding: 20px 24px 20px 64px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+.today-glossary { padding: 22px 26px; background: var(--accent); border-radius: 14px; display: flex; flex-direction: column; gap: 10px; }
+.today-glossary h2 { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; color: var(--primary); margin-bottom: 2px; }
+.today-glossary p { font-size: 14px; line-height: 1.85; word-break: keep-all; }
+.today-glossary strong { color: var(--primary); }
+.today-report {
+  display: flex; flex-direction: column; gap: 30px;
+  padding: 30px 32px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
 }
-.today-item::before {
-  content: counter(today); position: absolute; left: 22px; top: 19px; width: 28px; height: 28px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--accent); color: var(--primary); font-size: 13px; font-weight: 700;
-}
-.today-item h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.75; }
-.today-item p { font-size: 14px; line-height: 1.8; word-break: keep-all; }
-.today-note { font-size: 12px !important; color: var(--muted-foreground); }
-.today-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 2px; }
-.today-column { padding: 14px 16px; background: var(--muted); border-radius: 10px; display: flex; flex-direction: column; gap: 8px; }
-.today-column h3 { font-size: 13px; font-weight: 700; }
-.today-stocks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-.today-stocks li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 2px; font-size: 13px; line-height: 1.6; }
-.today-stocks a, .today-stocks strong { font-weight: 650; }
-.today-stocks a:hover { color: var(--primary); text-decoration: underline; }
-.today-stocks small { font-size: 11px; color: var(--muted-foreground); }
-.today-stocks span { flex-basis: 100%; color: var(--muted-foreground); font-size: 12px; }
-.today-item > .today-stocks span { flex-basis: auto; }
-.today-item > .today-stocks span::before { content: "· "; }
+.today-key { display: flex; flex-direction: column; gap: 10px; margin: -6px -8px 0; padding: 20px 22px; border-radius: 12px; background: var(--accent); }
+.today-key h2 { font-size: 13px; font-weight: 700; color: var(--primary); letter-spacing: 0.2px; }
+.today-key p { font-size: 15.5px; line-height: 1.9; font-weight: 500; word-break: keep-all; }
+.today-key + .today-section { padding-top: 0; border-top: 0; }
+.today-section { display: flex; flex-direction: column; gap: 12px; }
+.today-section + .today-section { padding-top: 28px; border-top: 1px solid var(--border); }
+.today-section h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.5; }
+.today-section p { font-size: 15px; line-height: 1.95; word-break: keep-all; }
+.today-link { font-weight: 650; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 45%, transparent); text-underline-offset: 3px; }
+.today-link:hover { color: var(--primary); }
 .today-closing {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 22px 26px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -2423,9 +2413,9 @@ a.workspace-avatar:hover {
   .today-hero { padding: 22px 20px; }
   .today-hero h1 { font-size: 22px; }
   .today-glossary { padding: 18px 20px; }
-  .today-glossary dl { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .today-item { padding: 18px 18px 18px 54px; }
-  .today-item::before { left: 16px; top: 18px; width: 26px; height: 26px; font-size: 12px; }
-  .today-columns { grid-template-columns: minmax(0, 1fr); }
+  .today-report { padding: 22px 20px; gap: 24px; }
+  .today-section + .today-section { padding-top: 22px; }
+  .today-section h2 { font-size: 17px; }
+  .today-section p { font-size: 14.5px; }
   .today-closing { flex-direction: column; align-items: flex-start; padding: 20px; }
 }

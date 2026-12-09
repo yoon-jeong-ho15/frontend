@@ -12,17 +12,57 @@ export function headline(net: number) {
 }
 
 export function strengthSentence(pulse: MarketPulse) {
-  const { percentile, priorDays, today } = pulse;
-  if (percentile === null) return "아직 비교할 기록이 충분하지 않아서, 평소와 비교하기는 어려워요.";
-  const range = `최근 ${priorDays}거래일`;
-  const usual = `보통 하루에 ${amount(pulse.averageAbs)} 안팎으로 사거나 팔아요.`;
-  if (percentile >= 95) return `${range} 가운데 손에 꼽을 만큼 많이 산 날이에요. ${usual}`;
-  if (percentile >= 80) return `평소보다 꽤 많이 산 날이에요. ${usual}`;
-  if (percentile > 20) {
-    return `평소와 비슷한 수준이에요. 특별히 크게 ${today.net_amount >= 0 ? "산" : "판"} 날은 아니었어요. ${usual}`;
-  }
-  if (percentile > 5) return `평소보다 꽤 많이 판 날이에요. ${usual}`;
-  return `${range} 가운데 손에 꼽을 만큼 많이 판 날이에요. ${usual}`;
+  const { percentile, priorDays, today, averageAbs } = pulse;
+  const rank =
+    percentile === null ? "아직 쌓인 기록이 적어서 평소와 순위를 매겨 보기는 어려워요."
+      : percentile >= 95 ? `최근 ${priorDays}거래일과 견주면 가장 많이 산 축에 드는 날이에요.`
+        : percentile >= 80 ? `최근 ${priorDays}거래일 중 상위 20% 안에 들 만큼 많이 산 날이에요.`
+          : percentile > 20 ? `최근 ${priorDays}거래일과 견주면 특별히 많이 사거나 판 날은 아니었어요.`
+            : percentile > 5 ? `최근 ${priorDays}거래일 중 하위 20% 안에 들 만큼 많이 판 날이에요.`
+              : `최근 ${priorDays}거래일과 견주면 가장 많이 판 축에 드는 날이에요.`;
+  if (!averageAbs) return rank;
+  const ratio = Math.abs(today.net_amount) / averageAbs;
+  const size =
+    ratio >= 1.5 ? `평소의 약 ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}배나 되는 큰 규모였어요`
+      : ratio >= 0.8 ? "오늘도 그와 비슷한 규모였어요"
+        : "오늘은 그보다 작은 규모였어요";
+  return `${rank} 연기금은 보통 하루에 ${amount(averageAbs)} 안팎을 사거나 파는데, ${size}.`;
+}
+
+/** Summarizes the bar chart: how many recent days were net buys and the running total. */
+export function historySentence(days: { net_amount: number }[]) {
+  if (days.length < 2) return null;
+  const buyDays = days.filter((day) => day.net_amount > 0).length;
+  const sellDays = days.filter((day) => day.net_amount < 0).length;
+  const total = days.reduce((sum, day) => sum + day.net_amount, 0);
+  const lean = buyDays > sellDays * 1.3 ? "사는 날이 더 많았어요" : sellDays > buyDays * 1.3 ? "파는 날이 더 많았어요" : "사는 날과 파는 날이 엇비슷했어요";
+  const sum = total === 0 ? "모두 합치면 사고판 금액이 거의 같아요" : `모두 합치면 ${amount(total)}어치를 더 ${total > 0 ? "샀어요" : "팔았어요"}`;
+  return `조금 더 길게, 최근 ${days.length}거래일을 보면 ${buyDays}일은 사고 ${sellDays}일은 팔아서 ${lean}. ${sum}.`;
+}
+
+/** Korean particle after a name: hasFinal picks 은/이/을/과 over 는/가/를/와. */
+export function hasFinalConsonant(word: string) {
+  const last = word.trim().at(-1) ?? "";
+  const code = last.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
+  if (/[0-9]/.test(last)) return "013678".includes(last);
+  // Acronyms read letter by letter (LG = 엘지, SK = 에스케이); words by sound (NAVER = 네이버, S-Oil = 에스오일).
+  const run = word.trim().match(/[A-Za-z]+$/)?.[0] ?? "";
+  if (run.length <= 3 && run === run.toUpperCase()) return /[LMNR]/.test(last);
+  return /(l|m|n|ng)$/i.test(run);
+}
+export type JosaPair = "은는" | "이가" | "을를" | "과와";
+/** Just the particle, for text that follows a linked name. */
+export function particle(word: string, pair: JosaPair) {
+  return hasFinalConsonant(word) ? pair[0] : pair[1];
+}
+export function josa(word: string, pair: JosaPair) {
+  return `${word}${particle(word, pair)}`;
+}
+/** "이에요/예요" and "이었고/였고" after a noun. */
+export function copula(word: string, past = false) {
+  const final = hasFinalConsonant(word);
+  return past ? (final ? "이었" : "였") : final ? "이에요" : "예요";
 }
 
 export function marketSentence(pulse: MarketPulse) {
@@ -95,4 +135,70 @@ export function todayReport(stocks: OverviewStock[], limit = 3): TodayReport {
     sectorsIn: sectors.filter((row) => row.current > 0).slice(0, limit),
     sectorsOut: sectors.filter((row) => row.current < 0).reverse().slice(0, limit),
   };
+}
+
+export type Direction = "buy" | "sell";
+const signOf = (direction: Direction) => (direction === "buy" ? 1 : -1);
+
+/** How much of today's net flow came from the single largest stock in the same direction. */
+export function concentration(stocks: OverviewStock[], net: number) {
+  if (net === 0) return null;
+  const direction = Math.sign(net);
+  const top = stocks
+    .filter((stock) => Math.sign(stock.today_amount) === direction)
+    .sort((a, b) => Math.abs(b.today_amount) - Math.abs(a.today_amount))[0];
+  if (!top) return null;
+  return { stock: top, share: (top.today_amount / net) * 100 };
+}
+
+export interface SignalStock {
+  stock: OverviewStock;
+  direction: Direction;
+  reasons: string[];
+}
+
+/**
+ * Stocks where two or more independent lenses agree on one direction:
+ * an unusually large day, a flip versus the previous window, and a streak of 3+ days.
+ */
+export function overlappingSignals(stocks: OverviewStock[], windowDays: number, limit = 3) {
+  const result: Record<Direction, SignalStock[]> = { buy: [], sell: [] };
+  for (const stock of stocks) {
+    for (const direction of ["buy", "sell"] as const) {
+      const sign = signOf(direction);
+      const verb = direction === "buy" ? "사" : "팔";
+      const reasons: string[] = [];
+      if (
+        Math.sign(stock.today_amount) === sign && stock.history_days >= 40 && stock.larger_than_pct >= 95 && stock.prior_avg_abs > 0
+      ) {
+        reasons.push(`오늘 평소의 ${timesLabel(Math.abs(stock.today_amount) / stock.prior_avg_abs)} 규모로 ${direction === "buy" ? "샀고" : "팔았고"}`);
+      }
+      if (
+        stock.window_amount !== null && stock.previous_amount !== null &&
+        Math.sign(stock.window_amount) === sign && Math.sign(stock.previous_amount) === -sign
+      ) {
+        reasons.push(`직전 ${windowDays}거래일과 달리 ${direction === "buy" ? "사는" : "파는"} 쪽으로 돌아섰고`);
+      }
+      if (stock.streak_days * sign >= 3) reasons.push(`${Math.abs(stock.streak_days)}거래일째 ${verb}고 있어요`);
+      if (reasons.length >= 2) result[direction].push({ stock, direction, reasons });
+    }
+  }
+  const order = (a: SignalStock, b: SignalStock) =>
+    b.reasons.length - a.reasons.length || Math.abs(b.stock.window_amount ?? 0) - Math.abs(a.stock.window_amount ?? 0);
+  return { buy: result.buy.sort(order).slice(0, limit), sell: result.sell.sort(order).slice(0, limit), buyCount: result.buy.length, sellCount: result.sell.length };
+}
+
+/** Funds moving against the stock's own price today: buying a falling stock, selling a rising one. */
+export function againstPrice(stocks: OverviewStock[], limit = 3) {
+  const byAmount = (a: OverviewStock, b: OverviewStock) => Math.abs(b.today_amount) - Math.abs(a.today_amount);
+  return {
+    boughtFalling: stocks.filter((s) => s.today_amount > 0 && (s.today_price_change ?? 0) < 0).sort(byAmount).slice(0, limit),
+    soldRising: stocks.filter((s) => s.today_amount < 0 && (s.today_price_change ?? 0) > 0).sort(byAmount).slice(0, limit),
+  };
+}
+
+/** Join reason clauses ("…샀고", "…돌아섰고", "…있어요") into one sentence ending in 요. */
+export function reasonSentence(reasons: string[]) {
+  const text = reasons.join(", ");
+  return /요$/.test(text) ? `${text}.` : `${text.replace(/고$/, "어요")}.`;
 }

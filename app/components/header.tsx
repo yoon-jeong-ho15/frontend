@@ -7,7 +7,6 @@ import {
   ChevronRight,
   CircleHelp,
   Command,
-  LayoutDashboard,
   Newspaper,
   Search,
   Star,
@@ -20,16 +19,17 @@ import { AccountButton } from "./auth/AccountButton";
 
 const navigation = [
   { name: "오늘", href: "/", icon: Newspaper },
-  { name: "대시보드", href: "/dashboard", icon: LayoutDashboard },
   { name: "수급 트렌드", href: "/trend", icon: TrendingUp },
   { name: "거래 캘린더", href: "/date", icon: CalendarDays },
   { name: "종목 탐색", href: "/company", icon: BarChart3 },
 ];
 export default function Header() {
   const { pathname } = useLocation();
+  // The dashboard has no tab of its own: it is the detailed view of 오늘.
+  const onDashboard = pathname.startsWith("/dashboard");
   const [searchOpen, setSearchOpen] = useState(false);
   const current = navigation.find((item) =>
-    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href),
+    item.href === "/" ? pathname === "/" || onDashboard : pathname.startsWith(item.href),
   );
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
@@ -70,7 +70,7 @@ export default function Header() {
               to={item.href}
               end={item.href === "/"}
               className={({ isActive }) =>
-                `nav-item ${isActive ? "active" : ""}`
+                `nav-item ${isActive || (item.href === "/" && onDashboard) ? "active" : ""}`
               }
             >
               <item.icon size={19} />
@@ -132,6 +132,12 @@ export default function Header() {
                 ? "내 계정"
                 : "페이지 안내")}
           </strong>
+          {onDashboard && (
+            <>
+              <ChevronRight size={13} />
+              <span>대시보드</span>
+            </>
+          )}
           {current && pathname.split("/").filter(Boolean).length > 1 && (
             <>
               <ChevronRight size={13} />
@@ -161,7 +167,7 @@ export default function Header() {
             key={item.href}
             to={item.href}
             end={item.href === "/"}
-            className={({ isActive }) => (isActive ? "active" : "")}
+            className={({ isActive }) => (isActive || (item.href === "/" && onDashboard) ? "active" : "")}
           >
             <item.icon size={20} />
             <span>{item.name}</span>
