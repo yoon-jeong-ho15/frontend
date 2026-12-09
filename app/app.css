@@ -2427,3 +2427,36 @@ a.workspace-avatar:hover {
   .today-section p { font-size: 14.5px; }
   .today-closing { flex-direction: column; align-items: flex-start; padding: 20px; }
 }
+
+/* 오늘: readability — leads, notes, lists, color and logos */
+.today-up { color: var(--positive); }
+.today-down { color: var(--negative); }
+.today-num { font-weight: 650; font-variant-numeric: tabular-nums; }
+.today-stock { display: inline-flex; align-items: center; gap: 5px; vertical-align: -4px; white-space: nowrap; }
+.today-stock .stock-logo { width: 20px; height: 20px; border-radius: 6px; font-size: 10px; }
+.today-stock .stock-logo img { width: 100%; height: 100%; object-fit: contain; }
+.today-stock:hover .today-link { color: var(--primary); }
+.today-section .today-lead {
+  font-size: 16px; font-weight: 650; line-height: 1.75; letter-spacing: -0.2px;
+  padding: 2px 0 2px 14px; border-left: 3px solid var(--primary);
+}
+.today-section .today-sub { font-size: 13px; font-weight: 650; color: var(--muted-foreground); margin-bottom: -4px; }
+.today-meta { color: var(--muted-foreground); font-size: 0.92em; margin-left: 2px; }
+.today-list, .today-key-list { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.today-list li, .today-key-list li { position: relative; padding-left: 16px; line-height: 1.9; word-break: keep-all; }
+.today-list li { font-size: 15px; }
+.today-key-list li { font-size: 15px; font-weight: 500; }
+.today-list li::before, .today-key-list li::before {
+  content: ""; position: absolute; left: 3px; top: 0.82em; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--primary); opacity: 0.55;
+}
+.today-key-list { gap: 10px; }
+.today-sector { color: var(--primary); font-weight: 700; }
+.today-note { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding: 14px 16px; border-radius: 10px; background: var(--muted); }
+.today-note strong:first-child { font-size: 12px; font-weight: 700; color: var(--primary); }
+.today-section .today-note p { font-size: 13.5px; line-height: 1.8; color: var(--muted-foreground); }
+@media (max-width: 760px) {
+  .today-section .today-lead { font-size: 15px; }
+  .today-list li, .today-key-list li { font-size: 14.5px; }
+}
+.today-section-wide .today-list { max-width: 1100px; }
