@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
+  UserRound,
   BarChart3,
   CalendarDays,
   ChevronRight,
@@ -14,6 +15,7 @@ import {
 import { Link, NavLink, useLocation } from "react-router";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchDialog } from "./SearchDialog";
+import { AccountButton } from "./auth/AccountButton";
 
 const navigation = [
   { name: "대시보드", href: "/", icon: LayoutDashboard },
@@ -81,6 +83,10 @@ export default function Header() {
           <Star size={18} />
           <span>관심 종목</span>
         </Link>
+        <NavLink to="/account" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
+          <UserRound size={18} />
+          <span>내 계정</span>
+        </NavLink>
         <div className="sidebar-bottom">
           <div className="guide-card">
             <span className="guide-icon">
@@ -102,8 +108,8 @@ export default function Header() {
             </summary>
             <p>
               거래일별로 수집한 기금 수급 데이터입니다. 실시간 시세가 아니며,
-              투자 판단의 참고 자료로 활용해주세요. 관심 종목은 현재 브라우저에
-              저장됩니다.
+              투자 판단의 참고 자료로 활용해주세요. 관심 종목은 로그인하면 계정에,
+              로그인하지 않으면 현재 브라우저에 저장됩니다.
             </p>
           </details>
           <div className="sidebar-caption">
@@ -118,8 +124,13 @@ export default function Header() {
           </span>
           <span className="breadcrumb-workspace">워크스페이스</span>
           <ChevronRight size={13} className="breadcrumb-workspace" />
-          <strong>{current?.name || "페이지 안내"}</strong>
-          {pathname.split("/").filter(Boolean).length > 1 && (
+          <strong>
+            {current?.name ||
+              (pathname.startsWith("/account")
+                ? "내 계정"
+                : "페이지 안내")}
+          </strong>
+          {current && pathname.split("/").filter(Boolean).length > 1 && (
             <>
               <ChevronRight size={13} />
               <span>상세 분석</span>
@@ -139,9 +150,7 @@ export default function Header() {
             </kbd>
           </button>
           <ThemeToggle />
-          <span className="workspace-avatar" title="개인 워크스페이스">
-            N
-          </span>
+          <AccountButton />
         </div>
       </header>
       <nav className="mobile-nav" aria-label="모바일 메뉴">

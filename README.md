@@ -6,13 +6,20 @@ React Router, React, TypeScript, Supabase를 사용하는 거래 동향 대시�
 
 - 홈에서 최근 거래일의 요약, 최근 20거래일 차트, 주요 수급 종목을 확인합니다.
 - 상단 검색이나 `⌘/Ctrl + K`, `/`로 기업을 검색합니다.
-- 별표를 누르면 현재 브라우저에 관심 종목이 저장됩니다.
+- 별표를 누르면 관심 종목이 저장됩니다. 로그인하지 않으면 현재 브라우저에, 로그인하면 계정(`watchlist_items`)에 저장되며 처음 로그인할 때 브라우저 목록을 계정에 한 번 합칩니다.
 - 종목·일별 테이블에서 필터, 정렬, 페이지 이동, CSV 다운로드를 사용할 수 있습니다.
 - 거래 캘린더와 종목 상세의 날짜 링크를 통해 일별 분석으로 이동합니다.
 - 모바일 하단 메뉴와 라이트·다크 모드를 지원합니다.
 - 대시보드의 네 가지 인사이트에서 최근 5·20거래일을 선택해 하락 중 연속 순매수, 거래대금 대비 수급, 업종별 변화, 패턴 이후 성과를 확인합니다.
 
 화면의 금액은 DB의 백만원 단위를 억원·조원으로 환산해 표시합니다. CSV에는 원본 백만원 단위를 유지합니다.
+
+## Google 로그인과 관심 종목
+
+- **로그인:** 상단 로그인 버튼에서 Google 계정(Supabase Auth)으로만 로그인합니다. 로그인 후 원래 보던 페이지로 돌아옵니다. 세션은 브라우저에만 있으므로 서버 렌더링 페이지와 캐시에는 영향이 없습니다.
+- **관심 종목:** 로그인하면 상위 저장소 `supabase/migrations/20261209090000_watchlist_items.sql`의 `watchlist_items`(본인 행만 RLS)에 저장됩니다. 처음 로그인할 때 이 브라우저의 목록을 계정에 한 번 합치고, 이후 변경은 계정에 저장하면서 브라우저에도 복사해 로그아웃 후에도 보입니다.
+- **내 계정(`/account`):** 관심 종목 수와 로그아웃.
+- **Supabase 설정(대시보드에서 한 번):** Authentication → URL Configuration의 Site URL을 `https://nps.yoonjeongho.com`, Redirect URLs에 `https://nps.yoonjeongho.com/**`, `http://localhost:5173/**`, Vercel 미리보기 주소를 추가합니다. Google 제공자를 켜고 Google Cloud OAuth 클라이언트 ID·secret을 넣습니다(승인된 리디렉션 URI는 `https://qfitpimxfsgelkebpyot.supabase.co/auth/v1/callback`). Authentication → Providers에서 Email 제공자는 꺼서 API로도 이메일 가입·로그인을 할 수 없게 합니다.
 
 ## 종목 페이지
 

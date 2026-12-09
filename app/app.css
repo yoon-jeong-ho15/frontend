@@ -2272,3 +2272,104 @@
   .tr-stage-row .tr-halves { flex: 1; justify-content: flex-start; padding-left: 40px; }
   .tr-stage-row .ov-row-values { flex-direction: row; align-items: center; gap: 5px; min-width: 0; }
 }
+
+/* Sign-in and account */
+.login-button {
+  padding: 6px 11px;
+}
+a.workspace-avatar {
+  text-decoration: none;
+}
+a.workspace-avatar:hover {
+  background: #e4dbfa;
+}
+.login-dialog {
+  top: 14vh;
+  width: min(420px, calc(100% - 32px));
+}
+.login-dialog-body {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px 22px;
+}
+.login-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.login-dialog-head h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.login-dialog-lead {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.login-google {
+  width: 100%;
+  padding: 11px 13px;
+  font-size: 12px;
+}
+.login-error {
+  color: #d92d20;
+  font-size: 11px;
+}
+.account-page .panel {
+  max-width: 760px;
+}
+.account-page .panel > :not(.panel-heading):not(dialog) {
+  margin: 0 22px 12px;
+}
+.account-page .panel > :not(.panel-heading):not(dialog):last-child {
+  margin-bottom: 22px;
+}
+.account-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.account-message {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.account-row > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.account-row strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.account-row p {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.account-row-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #f0ebfc;
+  color: #7860da;
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .login-button span {
+    display: none;
+  }
+  .account-row {
+    flex-wrap: wrap;
+  }
+}
