@@ -109,9 +109,3 @@ export function sectorRotation(stocks: OverviewStock[]): SectorRow[] {
   }
   return [...sectors.values()].sort((a, b) => b.current - a.current);
 }
-
-export function formatPercent(value: number | null, digits = 1, signed = true) {
-  if (value === null) return "–";
-  const sign = value > 0 && signed ? "+" : value < 0 ? "−" : "";
-  return `${sign}${Math.abs(value).toLocaleString("ko-KR", { maximumFractionDigits: digits })}%`;
-}

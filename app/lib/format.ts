@@ -88,3 +88,15 @@ export function formatMarketCap(krw: number) {
   }
   return `${Math.trunc(krw / 100_000_000).toLocaleString("ko-KR")}억`;
 }
+
+/** Percent with a typographic minus; signed=false drops the "+" but keeps "−" for losses. */
+export function formatPercent(value: number | null, digits = 1, signed = true) {
+  if (value === null) return "–";
+  const sign = value > 0 && signed ? "+" : value < 0 ? "−" : "";
+  return `${sign}${Math.abs(value).toLocaleString("ko-KR", { maximumFractionDigits: digits })}%`;
+}
+
+/** "3.2배", or a whole number from 10배 up. */
+export function timesLabel(multiple: number) {
+  return `${multiple >= 10 ? Math.round(multiple) : multiple.toFixed(1)}배`;
+}

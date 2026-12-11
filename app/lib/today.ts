@@ -1,5 +1,5 @@
-import { formatCompactAmount } from "./format";
-import { formatPercent, sectorRotation, streakLeaders, transitions, unusualStocks, type MarketPulse, type SectorRow } from "./overview";
+import { formatCompactAmount, formatPercent, timesLabel } from "./format";
+import { sectorRotation, streakLeaders, transitions, unusualStocks, type MarketPulse, type SectorRow } from "./overview";
 import type { OverviewDay, OverviewStock } from "~/types/overview";
 
 // Plain-language sentences for the "오늘" report. Amounts are in millions of KRW, like the rest of the app.
@@ -261,10 +261,6 @@ export function bigMoveSentence(daily: { net_amount: number; kospi_change: numbe
       : share <= 0.35 ? " 큰 장에서는 오히려 시장 방향을 따라간 편이에요."
         : " 큰 장에서 한쪽으로 치우치지 않고 섞어서 대응했어요.";
   return text + reading;
-}
-
-export function timesLabel(multiple: number) {
-  return `${multiple >= 10 ? Math.round(multiple) : multiple.toFixed(1)}배`;
 }
 
 /** Below this, "N배" reads as noise, so the report does not call a stock unusual by its multiple. */

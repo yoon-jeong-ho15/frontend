@@ -1,6 +1,7 @@
 import { FlowChart } from "../FlowChart";
 import { formatCompactAmount, shortDate } from "~/lib/format";
-import { formatPercent, percentileLabel, type MarketPulse } from "~/lib/overview";
+import { formatPercent } from "~/lib/format";
+import { percentileLabel, type MarketPulse } from "~/lib/overview";
 import type { OverviewDay } from "~/types/overview";
 
 function stanceSentence(pulse: MarketPulse) {
