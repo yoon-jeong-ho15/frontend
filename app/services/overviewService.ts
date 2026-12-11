@@ -1,37 +1,14 @@
 import { supabase } from "~/lib/supabase";
+import { rpcParser } from "./rpcParse";
 import type { InsightWindow } from "~/types/insights";
 import type { DashboardOverview, OverviewDay, OverviewStock } from "~/types/overview";
 
-const fail = (detail: string): never => {
-  throw new Error(`대시보드 데이터 형식이 올바르지 않습니다: ${detail}`);
-};
-function object(input: unknown, at: string): Record<string, unknown> {
-  if (!input || typeof input !== "object" || Array.isArray(input)) fail(at);
-  return input as Record<string, unknown>;
-}
-function num(input: unknown, at: string): number {
-  if ((typeof input !== "number" && typeof input !== "string") || input === "" || !Number.isFinite(Number(input))) fail(at);
-  return Number(input);
-}
-const maybeNum = (input: unknown, at: string) => (input === null || input === undefined ? null : num(input, at));
-function date(input: unknown, at: string): string | null {
-  if (input === null) return null;
-  if (typeof input !== "string" || !/^\d{8}$/.test(input)) fail(at);
-  return input as string;
-}
-function text(input: unknown, at: string): string {
-  if (typeof input !== "string") fail(at);
-  return (input as string).trim();
-}
-function list(input: unknown, at: string): unknown[] {
-  if (!Array.isArray(input)) fail(at);
-  return input as unknown[];
-}
+const { fail, object, list, num, maybeNum, date, maybeDate, text } = rpcParser("대시보드");
 
 function normalizeDay(input: unknown): OverviewDay {
   const row = object(input, "daily");
   return {
-    date: date(row.date, "daily.date") ?? fail("daily.date"),
+    date: date(row.date, "daily.date"),
     net_amount: num(row.net_amount, "daily.net_amount"),
     buy_count: num(row.buy_count, "daily.buy_count"),
     sell_count: num(row.sell_count, "daily.sell_count"),
@@ -65,12 +42,12 @@ export function normalizeOverview(input: unknown): DashboardOverview {
   const data = object(input, "root");
   if (data.window_days !== 5 && data.window_days !== 20) fail("window_days");
   return {
-    as_of: date(data.as_of, "as_of"),
+    as_of: data.as_of === undefined ? fail("as_of") : maybeDate(data.as_of, "as_of"),
     window_days: data.window_days as 5 | 20,
-    period_start: date(data.period_start ?? null, "period_start"),
-    previous_start: date(data.previous_start ?? null, "previous_start"),
-    previous_end: date(data.previous_end ?? null, "previous_end"),
-    classification_as_of: date(data.classification_as_of ?? null, "classification_as_of"),
+    period_start: maybeDate(data.period_start, "period_start"),
+    previous_start: maybeDate(data.previous_start, "previous_start"),
+    previous_end: maybeDate(data.previous_end, "previous_end"),
+    classification_as_of: maybeDate(data.classification_as_of, "classification_as_of"),
     daily: list(data.daily, "daily").map(normalizeDay),
     stocks: list(data.stocks, "stocks").map(normalizeStock),
   };

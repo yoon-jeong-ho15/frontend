@@ -1,4 +1,5 @@
 import { supabase } from "~/lib/supabase";
+import { rpcParser } from "./rpcParse";
 import type {
   CompanyPage,
   CompanyPageCompany,
@@ -8,38 +9,12 @@ import type {
   RangeDays,
 } from "~/types/companyPage";
 
-const fail = (detail: string): never => {
-  throw new Error(`종목 데이터 형식이 올바르지 않습니다: ${detail}`);
-};
-function object(input: unknown, at: string): Record<string, unknown> {
-  if (!input || typeof input !== "object" || Array.isArray(input)) fail(at);
-  return input as Record<string, unknown>;
-}
-function num(input: unknown, at: string): number {
-  if ((typeof input !== "number" && typeof input !== "string") || input === "" || !Number.isFinite(Number(input))) fail(at);
-  return Number(input);
-}
-const maybeNum = (input: unknown, at: string) => (input === null || input === undefined ? null : num(input, at));
-function date(input: unknown, at: string): string | null {
-  if (input === null || input === undefined) return null;
-  if (typeof input !== "string" || !/^\d{8}$/.test(input)) fail(at);
-  return input as string;
-}
-const requiredDate = (input: unknown, at: string): string => date(input, at) ?? fail(at);
-function text(input: unknown, at: string): string {
-  if (typeof input !== "string") fail(at);
-  return (input as string).trim();
-}
-const maybeText = (input: unknown, at: string) => (input === null || input === undefined ? null : text(input, at));
-function list(input: unknown, at: string): unknown[] {
-  if (!Array.isArray(input)) fail(at);
-  return input as unknown[];
-}
+const { fail, object, list, num, maybeNum, date, maybeDate, text, maybeText } = rpcParser("종목");
 
 function normalizeRow(input: unknown): CompanyPageRow {
   const row = object(input, "rows");
   return {
-    date: requiredDate(row.date, "rows.date"),
+    date: date(row.date, "rows.date"),
     amount: maybeNum(row.amount, "rows.amount"),
     quantity: maybeNum(row.quantity, "rows.quantity"),
     adjusted_close: maybeNum(row.adjusted_close, "rows.adjusted_close"),
@@ -58,7 +33,7 @@ function normalizeCompany(input: unknown): CompanyPageCompany {
     sector_name: maybeText(row.sector_name, "company.sector_name"),
     market: maybeText(row.market, "company.market"),
     market_cap_krw: maybeNum(row.market_cap_krw, "company.market_cap_krw"),
-    classification_as_of: date(row.classification_as_of, "company.classification_as_of"),
+    classification_as_of: maybeDate(row.classification_as_of, "company.classification_as_of"),
   };
 }
 
@@ -76,7 +51,7 @@ function normalizeSummary(input: unknown): CompanyPageSummary {
 function normalizeToday(input: unknown): CompanyPageToday {
   const row = object(input, "today");
   return {
-    date: requiredDate(row.date, "today.date"),
+    date: date(row.date, "today.date"),
     amount: maybeNum(row.amount, "today.amount"),
     turnover_pct: maybeNum(row.turnover_pct, "today.turnover_pct"),
     streak_days: num(row.streak_days, "today.streak_days"),
@@ -92,7 +67,7 @@ export function normalizeCompanyPage(input: unknown): CompanyPage | null {
   const data = object(input, "root");
   if (data.days !== 30 && data.days !== 90 && data.days !== 180 && data.days !== 365) fail("days");
   return {
-    as_of: requiredDate(data.as_of, "as_of"),
+    as_of: date(data.as_of, "as_of"),
     days: data.days as RangeDays,
     company: normalizeCompany(data.company),
     rows: list(data.rows, "rows").map(normalizeRow),

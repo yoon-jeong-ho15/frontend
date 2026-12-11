@@ -1,26 +1,8 @@
 import { supabase } from "~/lib/supabase";
+import { rpcParser } from "./rpcParse";
 import type { FlowTrend, TrendStockRaw } from "~/types/trend";
 
-const fail = (detail: string): never => {
-  throw new Error(`수급 트렌드 데이터 형식이 올바르지 않습니다: ${detail}`);
-};
-function object(input: unknown, at: string): Record<string, unknown> {
-  if (!input || typeof input !== "object" || Array.isArray(input)) fail(at);
-  return input as Record<string, unknown>;
-}
-function list(input: unknown, at: string): unknown[] {
-  if (!Array.isArray(input)) fail(at);
-  return input as unknown[];
-}
-function num(input: unknown, at: string): number {
-  if ((typeof input !== "number" && typeof input !== "string") || input === "" || !Number.isFinite(Number(input))) fail(at);
-  return Number(input);
-}
-const maybeNum = (input: unknown, at: string) => (input === null || input === undefined ? null : num(input, at));
-function date(input: unknown, at: string): string {
-  if (typeof input !== "string" || !/^\d{8}$/.test(input)) fail(at);
-  return input as string;
-}
+const { fail, object, list, num, maybeNum, date, maybeDate } = rpcParser("수급 트렌드");
 
 function normalizeStock(input: unknown, length: number): TrendStockRaw {
   const row = object(input, "stocks");
@@ -43,10 +25,10 @@ export function normalizeFlowTrend(input: unknown): FlowTrend {
   const data = object(input, "root");
   const dates = list(data.dates, "dates").map((value) => date(value, "dates"));
   return {
-    as_of: data.as_of === null ? null : date(data.as_of, "as_of"),
+    as_of: data.as_of === undefined ? fail("as_of") : maybeDate(data.as_of, "as_of"),
     dates,
     kospi: list(data.kospi, "kospi").map((value) => num(value, "kospi")),
-    classification_as_of: data.classification_as_of == null ? null : date(data.classification_as_of, "classification_as_of"),
+    classification_as_of: maybeDate(data.classification_as_of, "classification_as_of"),
     stocks: list(data.stocks, "stocks").map((stock) => normalizeStock(stock, dates.length)),
   };
 }
