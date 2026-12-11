@@ -75,6 +75,16 @@ function Name({ stock, josa }: { stock: Pick<OverviewStock, "company_id" | "name
   );
 }
 
+/** A stock name whose figures appear in a small box on hover or keyboard focus, keeping the sentence short. */
+function NameWithDetail({ stock, children }: { stock: Pick<OverviewStock, "company_id" | "name">; children: ReactNode }) {
+  return (
+    <span className="today-tip">
+      <Name stock={stock} />
+      <span className="today-tip-body" role="tooltip">{children}</span>
+    </span>
+  );
+}
+
 /** "A, B와 C" with each name linked; josa attaches to the last name. */
 function NameList({ stocks, josa }: { stocks: OverviewStock[]; josa?: JosaPair }) {
   return (
@@ -480,10 +490,9 @@ function StreakList({ rows, sign }: { rows: OverviewStock[]; sign: 1 | -1 }) {
       {rows.map((stock, index) => (
         <span key={stock.company_id}>
           {index > 0 && ", "}
-          <Name stock={stock} />
-          <span className="today-meta">
-            ({Math.abs(stock.streak_days)}거래일째, <Amount value={Math.abs(stock.streak_amount) * sign} />)
-          </span>
+          <NameWithDetail stock={stock}>
+            {Math.abs(stock.streak_days)}거래일째, <Amount value={Math.abs(stock.streak_amount) * sign} />
+          </NameWithDetail>
         </span>
       ))}
     </>
@@ -719,10 +728,9 @@ function PriceList({ rows }: { rows: OverviewStock[] }) {
       {rows.map((stock, index) => (
         <span key={stock.company_id}>
           {index > 0 && ", "}
-          <Name stock={stock} />
-          <span className="today-meta">
-            (주가 <Change value={stock.today_price_change ?? 0} />, <Amount value={stock.today_amount} net />)
-          </span>
+          <NameWithDetail stock={stock}>
+            주가 <Change value={stock.today_price_change ?? 0} />, <Amount value={stock.today_amount} net />
+          </NameWithDetail>
         </span>
       ))}
     </>
@@ -745,10 +753,9 @@ function PatternLine({ pattern, rows }: { pattern: FlowPricePattern; rows: Overv
       {rows.map((stock, index) => (
         <span key={stock.company_id}>
           {index > 0 && ", "}
-          <Name stock={stock} />
-          <span className="today-meta">
-            (주가 <Change value={stock.window_price_change ?? 0} />, <Amount value={stock.window_amount ?? 0} net />)
-          </span>
+          <NameWithDetail stock={stock}>
+            주가 <Change value={stock.window_price_change ?? 0} />, <Amount value={stock.window_amount ?? 0} net />
+          </NameWithDetail>
         </span>
       ))}
       {copula(rows[rows.length - 1].name)}. {text.reading}.

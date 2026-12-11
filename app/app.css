@@ -2377,33 +2377,33 @@ a.workspace-avatar:hover {
 /* 오늘: plain-language daily report — one reading column, large type */
 .today-page {
   max-width: 820px; gap: 56px; padding-top: 56px; padding-bottom: 48px;
-  font-size: 18px; line-height: 1.9; word-break: keep-all;
+  font-size: 15px; line-height: 1.9; word-break: keep-all;
 }
 .today-page p, .today-page li, .today-page dd { word-break: keep-all; }
 
 /* Hero */
 .today-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-.today-date { font-size: 16px; font-weight: 600; color: var(--primary); }
-.today-hero h1 { font-size: 44px; font-weight: 750; letter-spacing: -1.5px; line-height: 1.3; }
+.today-date { font-size: 14px; font-weight: 600; color: var(--primary); }
+.today-hero h1 { font-size: 36px; font-weight: 750; letter-spacing: -1.5px; line-height: 1.3; }
 .today-hero h1 .positive, .today-hero h1 .negative { font-variant-numeric: tabular-nums; }
-.today-hero p { font-size: 19px; line-height: 1.85; color: var(--muted-foreground); }
-.today-page .button { font-size: 17px; padding: 14px 22px; border-radius: 10px; gap: 9px; }
+.today-hero p { font-size: 15px; line-height: 1.85; color: var(--muted-foreground); }
+.today-page .button { font-size: 14px; padding: 11px 18px; border-radius: 9px; gap: 8px; }
 
 /* Key takeaways */
 .today-key {
   display: flex; flex-direction: column; gap: 18px;
   padding: 32px 36px; border-radius: 18px; background: var(--accent);
 }
-.today-key h2 { font-size: 22px; font-weight: 750; color: var(--primary); letter-spacing: -0.4px; }
-.today-key-list li { font-size: 19px; font-weight: 500; line-height: 1.85; }
+.today-key h2 { font-size: 19px; font-weight: 750; color: var(--primary); letter-spacing: -0.4px; }
+.today-key-list li { font-size: 17px; font-weight: 500; line-height: 1.85; }
 
 /* Glossary */
 .today-glossary { display: flex; flex-direction: column; gap: 20px; padding-top: 36px; border-top: 1px solid var(--border); }
-.today-glossary h2 { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: var(--primary); letter-spacing: -0.4px; }
+.today-glossary h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: var(--primary); letter-spacing: -0.4px; }
 .today-glossary-items { display: flex; flex-direction: column; gap: 8px; margin: 0; }
-.today-glossary-items dt { font-size: 19px; font-weight: 700; margin-top: 12px; }
+.today-glossary-items dt { font-size: 16px; font-weight: 700; margin-top: 12px; }
 .today-glossary-items dt:first-child { margin-top: 0; }
-.today-glossary-items dd { margin: 0; font-size: 18px; line-height: 1.9; color: var(--foreground); }
+.today-glossary-items dd { margin: 0; font-size: 14px; line-height: 1.9; color: var(--foreground); }
 .today-glossary strong { color: var(--primary); }
 
 /* Report sections, numbered */
@@ -2413,19 +2413,19 @@ a.workspace-avatar:hover {
   padding-top: 40px; border-top: 1px solid var(--border);
   counter-increment: today-section;
 }
-.today-section h2 { font-size: 30px; font-weight: 750; letter-spacing: -0.8px; line-height: 1.4; }
+.today-section h2 { font-size: 24px; font-weight: 750; letter-spacing: -0.8px; line-height: 1.4; }
 .today-section h2::before {
   content: counter(today-section, decimal-leading-zero);
   display: block; margin-bottom: 6px;
-  font-size: 16px; font-weight: 700; letter-spacing: 0.5px; color: var(--primary);
+  font-size: 14px; font-weight: 700; letter-spacing: 0.5px; color: var(--primary);
   font-variant-numeric: tabular-nums;
 }
-.today-section p { font-size: 18px; line-height: 1.95; }
+.today-section p { font-size: 15px; line-height: 1.95; }
 .today-section .today-lead {
-  font-size: 21px; font-weight: 650; line-height: 1.75; letter-spacing: -0.3px;
+  font-size: 18px; font-weight: 650; line-height: 1.75; letter-spacing: -0.3px;
   padding: 4px 0 4px 18px; border-left: 4px solid var(--primary);
 }
-.today-section .today-sub { font-size: 16px; font-weight: 700; color: var(--muted-foreground); margin-top: 6px; margin-bottom: -6px; }
+.today-section .today-sub { font-size: 13px; font-weight: 700; color: var(--muted-foreground); margin-top: 6px; margin-bottom: -6px; }
 
 /* Links, numbers and logos inside sentences */
 .today-link { font-weight: 650; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 45%, transparent); text-underline-offset: 4px; }
@@ -2433,8 +2433,8 @@ a.workspace-avatar:hover {
 .today-up { color: var(--positive); }
 .today-down { color: var(--negative); }
 .today-num { font-weight: 650; font-variant-numeric: tabular-nums; }
-.today-stock { display: inline-flex; align-items: center; gap: 6px; vertical-align: -5px; white-space: nowrap; }
-.today-stock .stock-logo { width: 24px; height: 24px; border-radius: 7px; font-size: 12px; }
+.today-stock { display: inline-flex; align-items: center; gap: 6px; vertical-align: -4px; white-space: nowrap; }
+.today-stock .stock-logo { width: 20px; height: 20px; border-radius: 6px; font-size: 10px; }
 .today-stock .stock-logo img { width: 100%; height: 100%; object-fit: contain; }
 .today-stock:hover .today-link { color: var(--primary); }
 .today-meta { color: var(--muted-foreground); font-size: 0.9em; margin-left: 2px; }
@@ -2443,7 +2443,7 @@ a.workspace-avatar:hover {
 /* Lists */
 .today-list, .today-key-list { display: flex; flex-direction: column; gap: 12px; list-style: none; padding: 0; margin: 0; }
 .today-list li, .today-key-list li { position: relative; padding-left: 22px; line-height: 1.9; }
-.today-list li { font-size: 18px; }
+.today-list li { font-size: 15px; }
 .today-list li::before, .today-key-list li::before {
   content: ""; position: absolute; left: 4px; top: 0.8em; width: 7px; height: 7px; border-radius: 50%;
   background: var(--primary); opacity: 0.55;
@@ -2452,34 +2452,46 @@ a.workspace-avatar:hover {
 
 /* How-to-read notes */
 .today-note { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding: 22px 24px; border-radius: 14px; background: var(--muted); }
-.today-note strong:first-child { font-size: 15px; font-weight: 700; color: var(--primary); }
-.today-section .today-note p { font-size: 16.5px; line-height: 1.85; color: var(--muted-foreground); }
+.today-note strong:first-child { font-size: 12px; font-weight: 700; color: var(--primary); }
+.today-section .today-note p { font-size: 13.5px; line-height: 1.85; color: var(--muted-foreground); }
 
 /* Closing and data note */
 .today-closing {
   display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
   padding: 32px 36px; background: var(--card); border: 1px solid var(--border); border-radius: 18px;
 }
-.today-closing h2 { font-size: 24px; font-weight: 750; letter-spacing: -0.5px; }
-.today-closing p { font-size: 18px; color: var(--muted-foreground); margin-top: 8px; line-height: 1.8; }
-.today-page .data-note { font-size: 14px; line-height: 1.8; align-items: flex-start; gap: 8px; }
-.today-page .data-note svg { margin-top: 4px; }
+.today-closing h2 { font-size: 20px; font-weight: 750; letter-spacing: -0.5px; }
+.today-closing p { font-size: 13px; color: var(--muted-foreground); margin-top: 8px; line-height: 1.8; }
+.today-page .data-note { font-size: 11px; line-height: 1.8; align-items: flex-start; gap: 8px; }
+.today-page .data-note svg { margin-top: 3px; }
+
+/* Figures for a stock, shown on hover or focus instead of in brackets */
+.today-tip { position: relative; display: inline-block; }
+.today-tip .today-link { text-decoration-style: dotted; }
+.today-tip-body {
+  position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 20;
+  padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+  font-size: 13px; line-height: 1.5; color: var(--popover-foreground, var(--foreground));
+  background: var(--popover, var(--card)); border: 1px solid var(--border);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  opacity: 0; visibility: hidden; transform: translateY(4px);
+  transition: opacity 0.12s, transform 0.12s, visibility 0.12s; pointer-events: none;
+}
+.today-tip:hover .today-tip-body, .today-tip:focus-within .today-tip-body { opacity: 1; visibility: visible; transform: none; }
 
 @media (max-width: 760px) {
-  .today-page { gap: 40px; padding-top: 32px; font-size: 17px; }
-  .today-hero h1 { font-size: 31px; letter-spacing: -1px; }
-  .today-hero p { font-size: 17.5px; }
+  .today-page { gap: 40px; padding-top: 32px; }
+  .today-hero h1 { font-size: 27px; letter-spacing: -1px; }
+  .today-hero p, .today-glossary-items dd, .today-section p, .today-list li { font-size: 14.5px; }
   .today-key { padding: 24px 22px; }
-  .today-key h2, .today-glossary h2 { font-size: 20px; }
-  .today-key-list li { font-size: 17.5px; }
+  .today-key h2, .today-glossary h2 { font-size: 18px; }
+  .today-key-list li { font-size: 16px; }
   .today-report { gap: 40px; }
   .today-section { padding-top: 32px; }
-  .today-section h2 { font-size: 24px; }
-  .today-section p, .today-list li, .today-glossary-items dd { font-size: 17px; }
-  .today-section .today-lead { font-size: 18.5px; padding-left: 14px; }
-  .today-section .today-note p { font-size: 15.5px; }
+  .today-section h2 { font-size: 21px; }
+  .today-section .today-lead { font-size: 16.5px; padding-left: 14px; }
   .today-note { padding: 18px 18px; }
   .today-closing { padding: 24px 22px; }
-  .today-closing h2 { font-size: 21px; }
-  .today-closing p { font-size: 16.5px; }
+  .today-closing h2 { font-size: 18px; }
 }
+
