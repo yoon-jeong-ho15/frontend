@@ -2478,6 +2478,20 @@ a.workspace-avatar:hover {
   transition: opacity 0.12s, transform 0.12s, visibility 0.12s; pointer-events: none;
 }
 .today-tip:hover .today-tip-body, .today-tip:focus-within .today-tip-body { opacity: 1; visibility: visible; transform: none; }
+/* Touch screens cannot hover: show the figures inline, small and quiet, so the sentence still reads first. */
+@media (hover: none) {
+  .today-tip { display: inline; }
+  .today-tip .today-link { text-decoration-style: solid; }
+  .today-tip-body {
+    position: static; display: inline; margin-left: 3px; padding: 0;
+    font-size: 0.8em; line-height: inherit; white-space: nowrap; color: var(--muted-foreground);
+    background: none; border: 0; box-shadow: none;
+    opacity: 1; visibility: visible; transform: none; transition: none;
+  }
+  .today-tip-body::before { content: "("; }
+  .today-tip-body::after { content: ")"; }
+  .today-tip-body .today-num { font-weight: 400; opacity: 0.85; }
+}
 
 @media (max-width: 760px) {
   .today-page { gap: 40px; padding-top: 32px; }
