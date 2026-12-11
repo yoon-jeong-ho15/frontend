@@ -29,39 +29,29 @@ export function toggleId(ids: string[], id: string) {
   return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
 }
 
-function readLocal(): string[] {
+/** A string list saved under key, or [] if it is missing, unreadable or not a list. */
+function readStrings(key: string): string[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const value: unknown = JSON.parse(localStorage.getItem(key) || "[]");
     return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
   } catch {
     return [];
   }
 }
 
-function writeLocal(ids: string[]) {
+/** Best effort: storage can be full or blocked, and the in-memory state still holds. */
+function writeStrings(key: string, values: string[]) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    localStorage.setItem(key, JSON.stringify(values));
   } catch {
-    /* Keep the selection for this session. */
+    /* Keep the selection for this session; worst case a merge is offered again next time. */
   }
 }
 
-function mergedUsers(): string[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(MERGED_KEY) || "[]");
-    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function markMerged(userId: string) {
-  try {
-    localStorage.setItem(MERGED_KEY, JSON.stringify([...new Set([...mergedUsers(), userId])]));
-  } catch {
-    /* Worst case the browser list is offered to the account again next time. */
-  }
-}
+const readLocal = () => readStrings(STORAGE_KEY);
+const writeLocal = (ids: string[]) => writeStrings(STORAGE_KEY, ids);
+const mergedUsers = () => readStrings(MERGED_KEY);
+const markMerged = (userId: string) => writeStrings(MERGED_KEY, [...new Set([...mergedUsers(), userId])]);
 
 let state: WatchlistState = { ids: [], userId: null, syncing: false, error: null };
 const listeners = new Set<() => void>();

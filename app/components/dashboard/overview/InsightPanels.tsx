@@ -3,13 +3,11 @@ import { ArrowRight, Star } from "lucide-react";
 import { Link } from "react-router";
 import { EmptyState, FavoriteButton, Money, Panel, SegmentedControl } from "../shared";
 import { Change, StockCell } from "./StockCell";
-import { formatCompactAmount } from "~/lib/format";
+import { formatCompactAmount, timesLabel } from "~/lib/format";
 import { sectorRotation, streakLeaders, transitions, unusualStocks } from "~/lib/overview";
 import type { OverviewStock } from "~/types/overview";
 
-function multipleLabel(multiple: number) {
-  return `평소의 ${multiple >= 10 ? Math.round(multiple) : multiple.toFixed(1)}배`;
-}
+const multipleLabel = (multiple: number) => `평소의 ${timesLabel(multiple)}`;
 
 /* B. Stocks where today's flow is extreme against that stock's own history. */
 export function UnusualPanel({ stocks }: { stocks: OverviewStock[] }) {

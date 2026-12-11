@@ -10,13 +10,11 @@ import {
   useSearchParams,
 } from "react-router";
 import type { Route } from "./+types/company-detail";
-import { fetchCompanyList } from "~/services/companyService";
 import { fetchCompanyPage } from "~/services/companyPageService";
 import { daysSearch, parseDays } from "~/lib/companyPage";
 import { buildCompanyMeta } from "~/lib/companyMeta";
 import { cacheHeaders, SITE_NAME } from "~/lib/site";
-import { useAsyncData } from "~/hooks/useAsyncData";
-import type { Company } from "~/types/domain";
+import { useCompanies } from "~/hooks/useCompanies";
 import type { RangeDays } from "~/types/companyPage";
 import { CompanyDashboardHeader } from "~/components/dashboard/company/CompanyDashboardHeader";
 import { CompanyFlowPanel } from "~/components/dashboard/company/CompanyFlowPanel";
@@ -27,7 +25,6 @@ import { CompanyHistoryTable } from "~/components/dashboard/company/CompanyHisto
 // no-store is set on the thrown response because errorHeaders was not applied.
 export { ErrorBoundary } from "~/root";
 
-const EMPTY_COMPANIES: Company[] = [];
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -66,7 +63,7 @@ export default function CompanyDetailRoute() {
   const navigate = useNavigate();
   const navigation = useNavigation();
   const [, setSearchParams] = useSearchParams();
-  const companies = useAsyncData(fetchCompanyList, EMPTY_COMPANIES, "companies");
+  const companies = useCompanies();
   const sortedCompanies = useMemo(
     () =>
       [...companies.data].sort((a, b) => a.name.localeCompare(b.name, "ko")),

@@ -28,29 +28,6 @@ export function formatDateWithWeekday(dateStr: string) {
   return `${formatDate(dateStr)} (${weekday}요일)`;
 }
 
-export function formatDateDisplay(dateStr: string) {
-  if (!dateStr || dateStr.length !== 8) return dateStr;
-  const day = parseInt(dateStr.substring(6, 8), 10);
-  return `${day}일`;
-}
-
-export function formatMonthName(monthStr: string) {
-  const month = parseInt(monthStr, 10);
-  return `${month}월`;
-}
-
-export function formatAmount(amount: number) {
-  if (amount === 0) return "0 백만원";
-  const sign = amount > 0 ? "+" : "";
-  return `${sign}${amount.toLocaleString()} 백만원`;
-}
-
-export function formatQuantity(qty: number) {
-  if (qty === 0) return "0 주";
-  const sign = qty > 0 ? "+" : "";
-  return `${sign}${qty.toLocaleString()} 주`;
-}
-
 // API amounts are stored in millions of KRW, matching the existing amount display.
 export function formatCompactAmount(amount: number, signed = true) {
   const absolute = Math.abs(amount);
@@ -87,4 +64,16 @@ export function formatMarketCap(krw: number) {
     return `${Math.trunc(krw / 1_000_000_000_000).toLocaleString("ko-KR")}조`;
   }
   return `${Math.trunc(krw / 100_000_000).toLocaleString("ko-KR")}억`;
+}
+
+/** Percent with a typographic minus; signed=false drops the "+" but keeps "−" for losses. */
+export function formatPercent(value: number | null, digits = 1, signed = true) {
+  if (value === null) return "–";
+  const sign = value > 0 && signed ? "+" : value < 0 ? "−" : "";
+  return `${sign}${Math.abs(value).toLocaleString("ko-KR", { maximumFractionDigits: digits })}%`;
+}
+
+/** "3.2배", or a whole number from 10배 up. */
+export function timesLabel(multiple: number) {
+  return `${multiple >= 10 ? Math.round(multiple) : multiple.toFixed(1)}배`;
 }

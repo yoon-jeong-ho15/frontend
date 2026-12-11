@@ -6,7 +6,7 @@ import { useOverview } from "~/hooks/useOverview";
 import { useWatchlist } from "~/hooks/useWatchlist";
 import { EmptyState, ErrorState, LoadingState, Panel } from "~/components/dashboard/shared";
 import { CompanyLogo } from "~/components/dashboard/company/CompanyLogo";
-import { formatDateWithWeekday, getTodayDate } from "~/lib/format";
+import { formatDateWithWeekday, formatPercent, getTodayDate, timesLabel } from "~/lib/format";
 import { marketPulse, type SectorRow, type UnusualStock } from "~/lib/overview";
 import {
   AGAINST_PRICE_MIN,
@@ -28,7 +28,6 @@ import {
   reasonSentence,
   rotation,
   strengthSentence,
-  timesLabel,
   todayReport,
   weekSentence,
   type DayWord,
@@ -51,7 +50,8 @@ export function meta({}: Route.MetaArgs) {
 
 const WINDOW = 5;
 const won = plainAmount;
-const percent = (value: number) => `${Math.abs(value).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}%`;
+/** Size of a share or move without its direction; the color or the sentence carries it. */
+const percent = (value: number) => formatPercent(Math.abs(value), 1, false);
 const tone = (value: number) => (value > 0 ? "today-up" : value < 0 ? "today-down" : "");
 
 function DetailButton() {
@@ -103,8 +103,7 @@ function Amount({ value, net = false }: { value: number; net?: boolean }) {
 function Change({ value, signed = true }: { value: number; signed?: boolean }) {
   return (
     <span className={`today-num ${tone(value)}`}>
-      {signed && (value > 0 ? "+" : value < 0 ? "−" : "")}
-      {percent(value)}
+      {signed ? formatPercent(value) : percent(value)}
     </span>
   );
 }
