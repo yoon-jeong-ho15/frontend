@@ -1,20 +1,15 @@
 import { useCallback } from "react";
-import { fetchCompanyList } from "~/services/companyService";
 import { fetchDateNetBuyRecords } from "~/services/tradeService";
 import { getTodayDate } from "~/lib/format";
-import type { Company, NetBuyRecord } from "~/types/domain";
+import type { NetBuyRecord } from "~/types/domain";
 import { useAsyncData } from "./useAsyncData";
+import { useCompanies } from "./useCompanies";
 
-const EMPTY_COMPANIES: Company[] = [];
 const EMPTY_RECORDS: NetBuyRecord[] = [];
 
 export function useDateDetailData(routeDate: string | undefined) {
   const selectedDate = routeDate || getTodayDate();
-  const companies = useAsyncData(
-    fetchCompanyList,
-    EMPTY_COMPANIES,
-    "companies",
-  );
+  const companies = useCompanies();
   const loadRecords = useCallback(
     (signal: AbortSignal) => fetchDateNetBuyRecords(selectedDate, signal),
     [selectedDate],

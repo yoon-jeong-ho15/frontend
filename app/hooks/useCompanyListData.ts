@@ -1,9 +1,5 @@
 import { useState, useMemo } from "react";
-import { fetchCompanyList } from "~/services/companyService";
-import type { Company } from "~/types/domain";
-import { useAsyncData } from "./useAsyncData";
-
-const EMPTY_COMPANIES: Company[] = [];
+import { useCompanies } from "./useCompanies";
 
 export function useCompanyListData() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -11,7 +7,7 @@ export function useCompanyListData() {
     data: companies,
     loading,
     error,
-  } = useAsyncData(fetchCompanyList, EMPTY_COMPANIES, "companies");
+  } = useCompanies();
   const filteredCompanies = useMemo(() => {
     const term = searchTerm.toLowerCase().trim();
     return companies
