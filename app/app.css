@@ -2374,58 +2374,118 @@ a.workspace-avatar:hover {
   }
 }
 
-/* 오늘: plain-language daily report — one reading column, large type */
+/* 오늘: plain-language daily report — a briefing read top to bottom in one column */
 .today-page {
-  max-width: 820px; gap: 56px; padding-top: 56px; padding-bottom: 48px;
-  font-size: 15px; line-height: 1.9; word-break: keep-all;
+  max-width: 1040px; gap: 28px; padding-top: 40px; padding-bottom: 48px;
+  font-size: 15px; line-height: 1.9;
 }
-.today-page p, .today-page li, .today-page dd { word-break: keep-all; }
+.today-page p, .today-page li, .today-page dd, .today-page h1, .today-page h2 { word-break: keep-all; }
+.today-page .button { font-size: 14px; padding: 11px 18px; border-radius: 10px; gap: 8px; }
 
-/* Hero */
-.today-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-.today-date { font-size: 14px; font-weight: 600; color: var(--primary); }
-.today-hero h1 { font-size: 36px; font-weight: 750; letter-spacing: -1.5px; line-height: 1.3; }
+/* Hero: the headline, then the day's key points */
+.today-hero {
+  display: flex; flex-direction: column; gap: 36px;
+  padding: 48px 56px 44px; border: 1px solid var(--border); border-radius: 24px;
+  background: linear-gradient(165deg, var(--accent) 0%, var(--card) 62%);
+}
+.today-hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 780px; }
+.today-date {
+  display: inline-flex; padding: 5px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--primary);
+  background: var(--card); border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+}
+.today-hero h1 { font-size: 40px; font-weight: 800; letter-spacing: -1.4px; line-height: 1.3; }
 .today-hero h1 .positive, .today-hero h1 .negative { font-variant-numeric: tabular-nums; }
-.today-hero p { font-size: 15px; line-height: 1.85; color: var(--muted-foreground); }
-.today-page .button { font-size: 14px; padding: 11px 18px; border-radius: 9px; gap: 8px; }
-
-/* Key takeaways */
+.today-hero-text p { font-size: 15px; line-height: 1.85; color: var(--muted-foreground); max-width: 680px; }
 .today-key {
   display: flex; flex-direction: column; gap: 18px;
-  padding: 32px 36px; border-radius: 18px; background: var(--accent);
+  padding: 30px 34px; border-radius: 18px; background: var(--card); border: 1px solid var(--border);
+  box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--primary) 45%, transparent);
 }
-.today-key h2 { font-size: 19px; font-weight: 750; color: var(--primary); letter-spacing: -0.4px; }
-.today-key-list li { font-size: 17px; font-weight: 500; line-height: 1.85; }
+.today-key h2 { font-size: 18px; font-weight: 750; color: var(--primary); letter-spacing: -0.3px; }
+.today-key-list { display: flex; flex-direction: column; gap: 16px; list-style: none; padding: 0; margin: 0; counter-reset: today-key; }
+.today-key-list li {
+  position: relative; padding-left: 44px; font-size: 17px; font-weight: 500; line-height: 1.8;
+  counter-increment: today-key;
+}
+.today-key-list li::before {
+  content: counter(today-key); position: absolute; left: 0; top: 1px;
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  font-size: 13px; font-weight: 750; color: var(--primary); background: var(--accent);
+}
 
-/* Glossary */
-.today-glossary { display: flex; flex-direction: column; gap: 20px; padding-top: 36px; border-top: 1px solid var(--border); }
-.today-glossary h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: var(--primary); letter-spacing: -0.4px; }
-.today-glossary-items { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+/* Table of contents that stays under the top bar */
+.today-toc {
+  position: sticky; top: 73px; z-index: 15;
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -4px; padding: 10px 4px;
+  background: color-mix(in srgb, var(--background) 88%, transparent); backdrop-filter: blur(8px);
+}
+.today-toc { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.today-toc::-webkit-scrollbar { display: none; }
+.today-toc a {
+  display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+  padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+  font-size: 13px; font-weight: 550; line-height: 1.4; color: var(--muted-foreground); white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+.today-toc a span { font-size: 11.5px; font-weight: 750; color: var(--primary); font-variant-numeric: tabular-nums; }
+.today-toc a:hover { color: var(--foreground); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+
+/* Glossary, folded by default */
+.today-glossary { border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.today-glossary summary {
+  display: flex; align-items: center; gap: 10px; padding: 16px 24px; cursor: pointer; list-style: none;
+  font-size: 15px; color: var(--muted-foreground);
+}
+.today-glossary summary::-webkit-details-marker { display: none; }
+.today-glossary summary svg { color: var(--primary); flex-shrink: 0; }
+.today-glossary summary strong { color: var(--foreground); margin-right: 6px; }
+.today-glossary summary::after { content: "펼치기"; margin-left: auto; font-size: 13px; font-weight: 600; color: var(--primary); flex-shrink: 0; }
+.today-glossary[open] summary::after { content: "접기"; }
+.today-glossary-items { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 4px 24px 24px 52px; max-width: 820px; }
 .today-glossary-items dt { font-size: 16px; font-weight: 700; margin-top: 12px; }
 .today-glossary-items dt:first-child { margin-top: 0; }
-.today-glossary-items dd { margin: 0; font-size: 14px; line-height: 1.9; color: var(--foreground); }
-.today-glossary strong { color: var(--primary); }
+.today-glossary-items dd { margin: 0; font-size: 15px; line-height: 1.9; }
+.today-glossary-items strong { color: var(--primary); }
 
-/* Report sections, numbered */
-.today-report { display: flex; flex-direction: column; gap: 56px; counter-reset: today-section; }
+/* Report sections */
+.today-report { display: flex; flex-direction: column; gap: 24px; }
 .today-section {
-  display: flex; flex-direction: column; gap: 18px;
-  padding-top: 40px; border-top: 1px solid var(--border);
-  counter-increment: today-section;
+  display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 140px;
+  padding: 44px 56px; background: var(--card); border: 1px solid var(--border); border-radius: 22px;
 }
-.today-section h2 { font-size: 24px; font-weight: 750; letter-spacing: -0.8px; line-height: 1.4; }
-.today-section h2::before {
-  content: counter(today-section, decimal-leading-zero);
-  display: block; margin-bottom: 6px;
-  font-size: 14px; font-weight: 700; letter-spacing: 0.5px; color: var(--primary);
+.today-section-head { display: flex; align-items: center; gap: 14px; }
+.today-section-number {
+  flex-shrink: 0; padding: 3px 10px; border-radius: 8px;
+  font-size: 14px; font-weight: 750; line-height: 1.6; color: var(--primary); background: var(--accent);
   font-variant-numeric: tabular-nums;
 }
+.today-section h2 { font-size: 26px; font-weight: 750; letter-spacing: -0.7px; line-height: 1.35; }
+.today-section-body { display: flex; flex-direction: column; gap: 14px; max-width: 740px; }
 .today-section p { font-size: 15px; line-height: 1.95; }
 .today-section .today-lead {
   font-size: 18px; font-weight: 650; line-height: 1.75; letter-spacing: -0.3px;
-  padding: 4px 0 4px 18px; border-left: 4px solid var(--primary);
+  padding: 2px 0 2px 16px; border-left: 4px solid var(--primary); margin-bottom: 4px;
 }
-.today-section .today-sub { font-size: 13px; font-weight: 700; color: var(--muted-foreground); margin-top: 6px; margin-bottom: -6px; }
+.today-section .today-sub { font-size: 13px; font-weight: 700; color: var(--muted-foreground); margin-top: 8px; margin-bottom: -4px; }
+
+/* "How to read" notes, folded */
+.today-note { margin-top: 6px; }
+.today-note summary {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
+  font-size: 14px; font-weight: 600; color: var(--primary);
+}
+.today-note summary::-webkit-details-marker { display: none; }
+.today-note summary::before {
+  content: "?"; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font-size: 12px; font-weight: 800; background: var(--accent);
+}
+.today-note summary::after { content: "›"; font-size: 16px; transition: transform 0.15s; }
+.today-note[open] summary::after { transform: rotate(90deg); }
+.today-note-body { margin-top: 12px; padding: 18px 22px; border-radius: 12px; background: var(--muted); }
+.today-section .today-note-body p { font-size: 13.5px; line-height: 1.85; color: var(--muted-foreground); }
+.today-note-body strong { color: var(--foreground); }
 
 /* Links, numbers and logos inside sentences */
 .today-link { font-weight: 650; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 45%, transparent); text-underline-offset: 4px; }
@@ -2433,36 +2493,29 @@ a.workspace-avatar:hover {
 .today-up { color: var(--positive); }
 .today-down { color: var(--negative); }
 .today-num { font-weight: 650; font-variant-numeric: tabular-nums; }
-.today-stock { display: inline-flex; align-items: center; gap: 6px; vertical-align: -4px; white-space: nowrap; }
+.today-stock { display: inline-flex; align-items: center; gap: 5px; vertical-align: -4px; white-space: nowrap; }
 .today-stock .stock-logo { width: 20px; height: 20px; border-radius: 6px; font-size: 10px; }
 .today-stock .stock-logo img { width: 100%; height: 100%; object-fit: contain; }
 .today-stock:hover .today-link { color: var(--primary); }
-.today-meta { color: var(--muted-foreground); font-size: 0.9em; margin-left: 2px; }
 .today-sector { color: var(--primary); font-weight: 700; }
 
-/* Lists */
-.today-list, .today-key-list { display: flex; flex-direction: column; gap: 12px; list-style: none; padding: 0; margin: 0; }
-.today-list li, .today-key-list li { position: relative; padding-left: 22px; line-height: 1.9; }
-.today-list li { font-size: 15px; }
-.today-list li::before, .today-key-list li::before {
-  content: ""; position: absolute; left: 4px; top: 0.8em; width: 7px; height: 7px; border-radius: 50%;
+/* Lists in the report */
+.today-list { display: flex; flex-direction: column; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.today-list li { position: relative; padding-left: 20px; font-size: 15px; line-height: 1.9; }
+.today-list li::before {
+  content: ""; position: absolute; left: 4px; top: 0.82em; width: 6px; height: 6px; border-radius: 50%;
   background: var(--primary); opacity: 0.55;
 }
-.today-key-list { gap: 16px; }
 
-/* How-to-read notes */
-.today-note { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding: 22px 24px; border-radius: 14px; background: var(--muted); }
-.today-note strong:first-child { font-size: 12px; font-weight: 700; color: var(--primary); }
-.today-section .today-note p { font-size: 13.5px; line-height: 1.85; color: var(--muted-foreground); }
-
-/* Closing and data note */
+/* Closing call to the dashboard and data note */
 .today-closing {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
-  padding: 32px 36px; background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 36px 56px; border-radius: 22px; background: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border));
 }
-.today-closing h2 { font-size: 20px; font-weight: 750; letter-spacing: -0.5px; }
-.today-closing p { font-size: 13px; color: var(--muted-foreground); margin-top: 8px; line-height: 1.8; }
-.today-page .data-note { font-size: 11px; line-height: 1.8; align-items: flex-start; gap: 8px; }
+.today-closing h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.5px; }
+.today-closing p { font-size: 14px; color: var(--muted-foreground); margin-top: 6px; line-height: 1.8; max-width: 620px; }
+.today-page .data-note { font-size: 11px; line-height: 1.8; align-items: flex-start; gap: 8px; padding: 0 8px; }
 .today-page .data-note svg { margin-top: 3px; }
 
 /* Figures for a stock, shown on hover or focus instead of in brackets */
@@ -2493,19 +2546,29 @@ a.workspace-avatar:hover {
   .today-tip-body .today-num { font-weight: 400; opacity: 0.85; }
 }
 
-@media (max-width: 760px) {
-  .today-page { gap: 40px; padding-top: 32px; }
-  .today-hero h1 { font-size: 27px; letter-spacing: -1px; }
-  .today-hero p, .today-glossary-items dd, .today-section p, .today-list li { font-size: 14.5px; }
-  .today-key { padding: 24px 22px; }
-  .today-key h2, .today-glossary h2 { font-size: 18px; }
-  .today-key-list li { font-size: 16px; }
-  .today-report { gap: 40px; }
-  .today-section { padding-top: 32px; }
-  .today-section h2 { font-size: 21px; }
-  .today-section .today-lead { font-size: 16.5px; padding-left: 14px; }
-  .today-note { padding: 18px 18px; }
-  .today-closing { padding: 24px 22px; }
-  .today-closing h2 { font-size: 18px; }
+@media (max-width: 1100px) {
+  .today-hero { padding: 40px 36px 36px; }
+  .today-section { padding: 36px 36px; }
+  .today-closing { padding: 32px 36px; }
 }
-
+@media (max-width: 760px) {
+  .today-page { gap: 20px; padding-top: 20px; }
+  .today-hero { padding: 28px 20px 22px; gap: 26px; border-radius: 20px; }
+  .today-hero h1 { font-size: 27px; letter-spacing: -0.9px; }
+  .today-hero-text p, .today-glossary-items dd, .today-section p, .today-list li { font-size: 14.5px; }
+  .today-key { padding: 22px 18px; }
+  .today-key h2 { font-size: 17px; }
+  .today-key-list li { font-size: 16px; padding-left: 38px; }
+  .today-key-list li::before { width: 26px; height: 26px; font-size: 12px; }
+  .today-toc { top: 62px; }
+  .today-glossary summary { padding: 14px 18px; font-size: 14px; align-items: flex-start; }
+  .today-glossary-items { padding: 0 18px 20px; }
+  .today-report { gap: 16px; }
+  .today-section { padding: 28px 20px; gap: 20px; border-radius: 18px; scroll-margin-top: 125px; }
+  .today-section-head { align-items: flex-start; gap: 10px; }
+  .today-section-number { font-size: 13px; margin-top: 2px; }
+  .today-section h2 { font-size: 21px; }
+  .today-section .today-lead { font-size: 16.5px; padding-left: 13px; }
+  .today-closing { flex-direction: column; align-items: flex-start; padding: 26px 20px; }
+  .today-closing h2 { font-size: 19px; }
+}

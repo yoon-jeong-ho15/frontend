@@ -191,48 +191,78 @@ export default function Today() {
   const week = weekSentence(pulse);
   const [trendLead, trendRest] = splitLead(momentum ? momentum.text : week);
   const trendBody = momentum ? [week, trendRest].filter(Boolean).join(" ") : trendRest;
+  const titles = {
+    day: `${day} 하루는 어땠나요`,
+    trend: "요즘 흐름은 어떤가요",
+    signals: "여러 신호가 겹친 종목",
+    price: "돈과 주가는 어떻게 움직였나요",
+    unusual: "평소와 다르게 움직인 종목",
+    streak: "방향을 바꾸거나 꾸준히 이어간 종목",
+    sector: "어느 업종으로 돈이 움직였나요",
+    watch: "내 관심 종목은요",
+    use: "이 정보를 어떻게 활용하면 좋을까요",
+  };
+  type SectionKey = keyof typeof titles;
+  const sections = (Object.keys(titles) as SectionKey[])
+    .filter((key) => key !== "watch" || watched.length > 0)
+    .map((key, index) => ({ id: `today-${key}`, title: titles[key], number: index + 1 }));
+  const head = (key: SectionKey) => sections.find((section) => section.id === `today-${key}`) ?? { id: `today-${key}`, title: titles[key], number: 0 };
 
   return (
     <main className="dashboard-page today-page">
       <header className="today-hero">
-        <span className="today-date">
-          {formatDateWithWeekday(today.date)} 장 마감 기준{!isLatestToday && " · 가장 최근에 모은 자료"}
-        </span>
-        <h1>
-          {dateWord} 연기금은 주식을{" "}
-          {title.amount ? (
-            <>
-              <span className={today.net_amount > 0 ? "positive" : "negative"}>{title.amount}</span>
-              {title.verb}
-            </>
-          ) : (
-            title.verb
-          )}
-        </h1>
-        <p>
-          국민연금 같은 큰손들이 {day} 코스피 대표 종목 {today.company_count}개를 어떻게 사고팔았는지, 주식을 잘 몰라도 읽을 수 있게
-          풀어서 정리했어요. 그래프와 표로 더 자세히 보고 싶다면 아래 버튼을 눌러 대시보드로 넘어가세요.
-        </p>
-        <DetailButton />
+        <div className="today-hero-text">
+          <span className="today-date">
+            {formatDateWithWeekday(today.date)} 장 마감 기준{!isLatestToday && " · 가장 최근에 모은 자료"}
+          </span>
+          <h1>
+            {dateWord} 연기금은 주식을{" "}
+            {title.amount ? (
+              <>
+                <span className={today.net_amount > 0 ? "positive" : "negative"}>{title.amount}</span>
+                {title.verb}
+              </>
+            ) : (
+              title.verb
+            )}
+          </h1>
+          <p>
+            국민연금 같은 큰손들이 {day} 코스피 대표 종목 {today.company_count}개를 어떻게 사고팔았는지, 주식을 잘 몰라도 읽을 수 있게
+            풀어서 정리했어요. 그래프와 표로 더 자세히 보고 싶다면 아래 버튼을 눌러 대시보드로 넘어가세요.
+          </p>
+          <DetailButton />
+        </div>
+
+        <section className="today-key" aria-labelledby="today-key-title">
+          <h2 id="today-key-title">{day}의 핵심</h2>
+          <KeyTakeaways
+            marketLine={marketSentence(pulse, day)}
+            focus={quiet ? null : focus}
+            swap={quiet ? swap : null}
+            net={today.net_amount}
+            direction={direction}
+            signals={signals[direction]}
+            divergence={divergence}
+            momentum={momentum?.short ?? null}
+            day={day}
+          />
+        </section>
       </header>
 
-      <section className="today-key" aria-labelledby="today-key-title">
-        <h2 id="today-key-title">{day}의 핵심</h2>
-        <KeyTakeaways
-          marketLine={marketSentence(pulse, day)}
-          focus={quiet ? null : focus}
-          swap={quiet ? swap : null}
-          net={today.net_amount}
-          direction={direction}
-          signals={signals[direction]}
-          divergence={divergence}
-          momentum={momentum?.short ?? null}
-          day={day}
-        />
-      </section>
+      <nav className="today-toc" aria-label="이 보고서의 차례">
+        {sections.map((section) => (
+          <a key={section.id} href={`#${section.id}`}>
+            <span>{String(section.number).padStart(2, "0")}</span>
+            {section.title}
+          </a>
+        ))}
+      </nav>
 
-      <section className="today-glossary" aria-labelledby="today-glossary-title">
-        <h2 id="today-glossary-title"><BookOpen size={20} /> 읽기 전에, 단어 몇 개만</h2>
+      <details className="today-glossary">
+        <summary>
+          <BookOpen size={18} />
+          <span><strong>처음이라면</strong> 연기금 · 순매수 · 코스피가 무슨 뜻인지 먼저 보고 가세요</span>
+        </summary>
         <dl className="today-glossary-items">
           <dt>연기금</dt>
           <dd>
@@ -251,22 +281,22 @@ export default function Today() {
             오른 날이에요. 이 사이트는 그중 규모가 큰 코스피200 종목을 중심으로 살펴봐요.
           </dd>
         </dl>
-      </section>
+      </details>
 
       <article className="today-report">
-        <ReportSection title={`${day} 하루는 어땠나요`} lead={<Rich text={strengthLead} />}>
+        <ReportSection {...head("day")} lead={<Rich text={strengthLead} />}>
           {strengthRest && <p><Rich text={strengthRest} /></p>}
           <p>{breadthSentence(pulse, day)}</p>
         </ReportSection>
 
-        <ReportSection title="요즘 흐름은 어떤가요" lead={<Rich text={trendLead} />}>
+        <ReportSection {...head("trend")} lead={<Rich text={trendLead} />}>
           {trendBody && <p><Rich text={trendBody} /></p>}
           {history && <p><Rich text={history} /></p>}
           {bigMoves && <p>{bigMoves}</p>}
         </ReportSection>
 
         <ReportSection
-          title="여러 신호가 겹친 종목"
+          {...head("signals")}
           lead={signalLead(signals, day)}
           note={
             <p>
@@ -280,7 +310,7 @@ export default function Today() {
         </ReportSection>
 
         <ReportSection
-          title="돈과 주가는 어떻게 움직였나요"
+          {...head("price")}
           note={
             <p>
               연기금은 주식, 채권 같은 자산의 비중을 미리 정해 두고, 많이 오른 것은 덜어내고 내린 것은 채워서 그 비중을 맞추는 경우가
@@ -294,7 +324,7 @@ export default function Today() {
         </ReportSection>
 
         <ReportSection
-          title="평소와 다르게 움직인 종목"
+          {...head("unusual")}
           note={
             <p>
               같은 금액이라도 큰 회사와 작은 회사에서는 의미가 달라요. 그래서 종목마다 최근 60거래일 동안 평소 하루에 얼마나
@@ -308,13 +338,13 @@ export default function Today() {
           <PresenceStory rows={presence} />
         </ReportSection>
 
-        <ReportSection title="방향을 바꾸거나 꾸준히 이어간 종목">
+        <ReportSection {...head("streak")}>
           <TransitionStory report={report} />
           <StreakStory report={report} />
         </ReportSection>
 
         <ReportSection
-          title="어느 업종으로 돈이 움직였나요"
+          {...head("sector")}
           note={
             <p>
               업종은 전기·전자, 금융, 화학처럼 비슷한 일을 하는 회사끼리 묶은 거예요. 업종별로 합쳐 보면 연기금이 어떤 산업을 더 담고
@@ -326,13 +356,13 @@ export default function Today() {
         </ReportSection>
 
         {watched.length > 0 && (
-          <ReportSection title="내 관심 종목은요">
+          <ReportSection {...head("watch")}>
             <WatchlistStory rows={watched} flagged={signals.ids} day={day} />
           </ReportSection>
         )}
 
         <ReportSection
-          title="이 정보를 어떻게 활용하면 좋을까요"
+          {...head("use")}
           lead="하루치 숫자 하나보다 며칠째 이어지는 흐름과, 여러 신호가 같은 방향을 가리키는지를 보세요."
         >
           <p>
@@ -371,23 +401,30 @@ export default function Today() {
   );
 }
 
-function ReportSection({ title, lead, note, children }: {
+function ReportSection({ id, number, title, lead, note, children }: {
+  id: string;
+  number: number;
   title: string;
   lead?: ReactNode;
   note?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="today-section">
-      <h2>{title}</h2>
-      {lead && <p className="today-lead">{lead}</p>}
-      {children}
-      {note && (
-        <aside className="today-note">
-          <strong>읽는 법</strong>
-          {note}
-        </aside>
-      )}
+    <section className="today-section" id={id} aria-labelledby={`${id}-title`}>
+      <header className="today-section-head">
+        <span className="today-section-number" aria-hidden="true">{String(number).padStart(2, "0")}</span>
+        <h2 id={`${id}-title`}>{title}</h2>
+      </header>
+      <div className="today-section-body">
+        {lead && <p className="today-lead">{lead}</p>}
+        {children}
+        {note && (
+          <details className="today-note">
+            <summary>이 내용은 어떻게 읽나요?</summary>
+            <div className="today-note-body">{note}</div>
+          </details>
+        )}
+      </div>
     </section>
   );
 }
@@ -673,7 +710,7 @@ function KeyTakeaways({ marketLine, focus, swap, net, direction, signals, diverg
     <>가장 많이 {did} <Name stock={focus.stock} />도 전체의 {Math.round(focus.share)}%에 그쳐서, 여러 종목에 고르게 나눠 거래한 날이에요.</>
   ) : null;
   return (
-    <ul className="today-key-list">
+    <ol className="today-key-list">
       <li><Rich text={marketLine} /></li>
       {focusLine && <li>{focusLine}</li>}
       {momentum && <li>{momentum}</li>}
@@ -694,7 +731,7 @@ function KeyTakeaways({ marketLine, focus, swap, net, direction, signals, diverg
           있어요.
         </li>
       )}
-    </ul>
+    </ol>
   );
 }
 
