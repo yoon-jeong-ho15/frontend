@@ -57,7 +57,7 @@ const tone = (value: number) => (value > 0 ? "today-up" : value < 0 ? "today-dow
 function DetailButton() {
   return (
     <Link className="button button-primary" to="/dashboard">
-      <LayoutDashboard size={14} /> 자세히 보기
+      <LayoutDashboard size={18} /> 자세히 보기
     </Link>
   );
 }
@@ -185,63 +185,65 @@ export default function Today() {
   return (
     <main className="dashboard-page today-page">
       <header className="today-hero">
-        <div className="today-hero-main">
-          <span className="today-date">
-            {formatDateWithWeekday(today.date)} 장 마감 기준{!isLatestToday && " · 가장 최근에 모은 자료"}
-          </span>
-          <h1>
-            {dateWord} 연기금은 주식을{" "}
-            {title.amount ? (
-              <>
-                <span className={today.net_amount > 0 ? "positive" : "negative"}>{title.amount}</span>
-                {title.verb}
-              </>
-            ) : (
-              title.verb
-            )}
-          </h1>
-          <p>
-            국민연금 같은 큰손들이 {day} 코스피 대표 종목 {today.company_count}개를 어떻게 사고팔았는지, 주식을 잘 몰라도 읽을 수 있게
-            풀어서 정리했어요. 그래프와 표로 더 자세히 보고 싶다면 아래 버튼을 눌러 대시보드로 넘어가세요.
-          </p>
-          <DetailButton />
-        </div>
-        <section className="today-key" aria-labelledby="today-key-title">
-          <h2 id="today-key-title">{day}의 핵심</h2>
-          <KeyTakeaways
-            marketLine={marketSentence(pulse, day)}
-            focus={quiet ? null : focus}
-            swap={quiet ? swap : null}
-            net={today.net_amount}
-            direction={direction}
-            signals={signals[direction]}
-            divergence={divergence}
-            momentum={momentum?.short ?? null}
-            day={day}
-          />
-        </section>
+        <span className="today-date">
+          {formatDateWithWeekday(today.date)} 장 마감 기준{!isLatestToday && " · 가장 최근에 모은 자료"}
+        </span>
+        <h1>
+          {dateWord} 연기금은 주식을{" "}
+          {title.amount ? (
+            <>
+              <span className={today.net_amount > 0 ? "positive" : "negative"}>{title.amount}</span>
+              {title.verb}
+            </>
+          ) : (
+            title.verb
+          )}
+        </h1>
+        <p>
+          국민연금 같은 큰손들이 {day} 코스피 대표 종목 {today.company_count}개를 어떻게 사고팔았는지, 주식을 잘 몰라도 읽을 수 있게
+          풀어서 정리했어요. 그래프와 표로 더 자세히 보고 싶다면 아래 버튼을 눌러 대시보드로 넘어가세요.
+        </p>
+        <DetailButton />
       </header>
 
+      <section className="today-key" aria-labelledby="today-key-title">
+        <h2 id="today-key-title">{day}의 핵심</h2>
+        <KeyTakeaways
+          marketLine={marketSentence(pulse, day)}
+          focus={quiet ? null : focus}
+          swap={quiet ? swap : null}
+          net={today.net_amount}
+          direction={direction}
+          signals={signals[direction]}
+          divergence={divergence}
+          momentum={momentum?.short ?? null}
+          day={day}
+        />
+      </section>
+
       <section className="today-glossary" aria-labelledby="today-glossary-title">
-        <h2 id="today-glossary-title"><BookOpen size={15} /> 읽기 전에, 단어 몇 개만</h2>
-        <div className="today-glossary-items">
-          <p>
+        <h2 id="today-glossary-title"><BookOpen size={20} /> 읽기 전에, 단어 몇 개만</h2>
+        <dl className="today-glossary-items">
+          <dt>연기금</dt>
+          <dd>
             <strong>연기금</strong>은 국민연금, 공무원연금, 사학연금처럼 많은 사람의 노후 자금과 나라의 각종 기금을 모아 대신 굴리는
             기관들이에요. 맡은 돈이 워낙 커서 주식시장의 &lsquo;큰손&rsquo;으로 불리고, 이들이 무엇을 사고파는지 지켜보는 사람이 많아요.
-          </p>
-          <p>
+          </dd>
+          <dt>순매수 · 순매도</dt>
+          <dd>
             <strong>순매수</strong>는 하루 동안 산 금액에서 판 금액을 뺀 값이에요. 100억원어치를 사고 70억원어치를 팔았다면
             30억원 순매수예요. 반대로 판 금액이 더 크면 <strong>순매도</strong>라고 해요. 이 페이지에서는 순매수를{" "}
             <span className="today-num today-up">초록색</span>, 순매도를 <span className="today-num today-down">빨간색</span>으로 표시해요.
-          </p>
-          <p>
+          </dd>
+          <dt>코스피</dt>
+          <dd>
             <strong>코스피</strong>는 우리나라 대표 주식시장의 전체 주가 흐름을 하나로 나타낸 지수예요. 코스피가 오르면 대체로 주가가
             오른 날이에요. 이 사이트는 그중 규모가 큰 코스피200 종목을 중심으로 살펴봐요.
-          </p>
-        </div>
+          </dd>
+        </dl>
       </section>
 
-      <article className="today-report today-grid">
+      <article className="today-report">
         <ReportSection title={`${day} 하루는 어땠나요`} lead={<Rich text={strengthLead} />}>
           {strengthRest && <p><Rich text={strengthRest} /></p>}
           <p>{breadthSentence(pulse, day)}</p>
@@ -301,10 +303,8 @@ export default function Today() {
           <StreakStory report={report} />
         </ReportSection>
 
-        {/* Without a watchlist card the sector card would sit alone in its row, so let it span. */}
         <ReportSection
           title="어느 업종으로 돈이 움직였나요"
-          wide={!watched.length}
           note={
             <p>
               업종은 전기·전자, 금융, 화학처럼 비슷한 일을 하는 회사끼리 묶은 거예요. 업종별로 합쳐 보면 연기금이 어떤 산업을 더 담고
@@ -323,7 +323,6 @@ export default function Today() {
 
         <ReportSection
           title="이 정보를 어떻게 활용하면 좋을까요"
-          wide
           lead="하루치 숫자 하나보다 며칠째 이어지는 흐름과, 여러 신호가 같은 방향을 가리키는지를 보세요."
         >
           <p>
@@ -352,7 +351,7 @@ export default function Today() {
       </section>
 
       <div className="data-note">
-        <CircleHelp size={12} />
+        <CircleHelp size={16} />
         <span>
           장이 열린 날 저녁 6시 30분쯤 그날 자료를 모아 정리해요. 실시간 시세가 아니라 장 마감 뒤의 숫자이고, 한국투자증권이 집계하는
           &lsquo;연기금 등&rsquo; 순매수 기준이에요. 연기금이 샀다고 해서 주가가 꼭 오르는 것은 아니니, 투자 판단은 참고용으로만 해주세요.
@@ -362,15 +361,14 @@ export default function Today() {
   );
 }
 
-function ReportSection({ title, lead, note, children, wide = false }: {
+function ReportSection({ title, lead, note, children }: {
   title: string;
   lead?: ReactNode;
   note?: ReactNode;
   children: ReactNode;
-  wide?: boolean;
 }) {
   return (
-    <section className={`today-section ${wide ? "today-section-wide" : ""}`}>
+    <section className="today-section">
       <h2>{title}</h2>
       {lead && <p className="today-lead">{lead}</p>}
       {children}
